@@ -2,7 +2,7 @@
 Mô tả: Vẽ biểu đồ so sánh đường cong huấn luyện (Training Curves) phục vụ Luận văn tốt nghiệp.
        Hỗ trợ 2 chế độ vẽ:
        1. So sánh phương pháp lấy mẫu lát cắt (Exp005 vs Exp007 vs Exp008).
-       2. So sánh các mốc tiến hóa kiến trúc cốt lõi (Milestones: Exp005 vs Exp036 vs Exp043 vs Exp052).
+       2. So sánh các mốc tiến hóa kiến trúc cốt lõi (Milestones: Exp005 vs Exp035 vs Exp041).
 Đầu vào:
     Đọc tự động file history.json từ thư mục outputs/exp*/ tương ứng.
 Đầu ra:
@@ -132,14 +132,13 @@ def main():
     # ─── PHẦN 2: SO SÁNH CÁC MỐC TIẾN HÓA KIẾN TRÚC CHÍNH ───────────────────
     print("🔄 Đang vẽ biểu đồ so sánh các mốc tiến hóa kiến trúc (Milestones)...")
     plot_comparison(
-        exps=["exp005", "exp036", "exp043", "exp052"],
+        exps=["exp005", "exp035", "exp041"],
         labels=[
-            "Exp005: Baseline U-Net 2D",
-            "Exp036: Disentangled + Hierarchy",
-            "Exp043: ResNet34 + Region Heads + Hierarchy",
-            "Exp052: Hybrid 2.5D Mamba Adapter"
+            "U-Net 2D",
+            "Disentangled U-Net (hierarchical)",
+            "ResNet34 U-Net (hierarchical)"
         ],
-        colors=["#8b949e", "#ff7b72", "#58a6ff", "#79c0ff"], # Xám, Đỏ nhạt, Xanh dương nhạt, Xanh cyan
+        colors=["#8b949e", "#ff7b72", "#58a6ff"], # Xám, Đỏ nhạt, Xanh dương nhạt
         title="Key Architectural Milestones & Evolution Performance",
         output_name="milestones_training_curves.png"
     )

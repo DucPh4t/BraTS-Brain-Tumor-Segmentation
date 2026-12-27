@@ -1,12 +1,12 @@
 # ============================================================
-# Exp038 — Hướng 2B: Kết hợp shared/private đa tỷ lệ
-# Mô hình nền tảng: Công thức Exp036, huấn luyện từ đầu
-# Thay đổi: Chuyển fusion chung/riêng từ chỉ ở x1 sang mọi mức tỷ lệ của encoder
-# Mục tiêu: Đánh giá hiệu quả của fusion đa tỷ lệ
+# Exp038 — Hướng 3: Tinh chỉnh ranh giới (Boundary-aware Refinement)
+# Mô hình nền tảng: Công thức Exp035, huấn luyện từ đầu
+# Thay đổi: Thêm hàm mất mát ranh giới mềm (soft boundary consistency loss) trên các mặt nạ
+# Mục tiêu: Giảm chỉ số khoảng cách ranh giới HD95
 # ============================================================
 
 exp_name: "exp038"
-description: "Nhóm O Exp038 — Exp036 + multi-scale disentangled fusion"
+description: "Nhóm O Exp038 — Exp035 + boundary-aware refinement loss"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -20,8 +20,8 @@ data:
   min_tumor_pixels: 100
 
 model:
-  name: "DisentangledFusionMultiScaleRegionHeadsUNet2D"
-  architecture: "disentangled_fusion_multiscale_region_heads_unet2d"
+  name: "DisentangledFusionRegionHeadsUNet2D"
+  architecture: "disentangled_fusion_region_heads_unet2d"
   in_channels: 4
   num_classes: 3
   init_features: 64
@@ -35,6 +35,8 @@ training:
   loss_params:
     dice_weight: 0.5
     hierarchy_weight: 0.1
+    boundary_weight: 0.05
+    boundary_kernel_size: 3
   optimizer: "adamw"
   num_workers: 0
   pin_memory: true

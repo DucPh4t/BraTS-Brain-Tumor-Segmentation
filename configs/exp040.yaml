@@ -1,12 +1,12 @@
 # ============================================================
-# Exp040 — Ứng viên đầy đủ: Kết hợp các module lựa chọn
-# Mô hình nền tảng: Hướng Exp036, huấn luyện từ đầu
-# Thay đổi: Kết hợp fusion đa tỷ lệ, cổng sự hiện diện ET, ràng buộc phân cấp và ranh giới
-# Mục tiêu: Tối đa hóa sức mạnh của toàn bộ các giải pháp cải tiến
+# Exp040 — Nâng cấp Backbone: ResNet34 U-Net
+# Mô hình nền tảng: Dòng encoder shallow DoubleConv cũ
+# Thay đổi: Bộ mã hóa ResNet34 sâu hơn kết hợp bộ giải mã U-Net
+# Mục tiêu: Kiểm tra sức mạnh biểu diễn đặc trưng của backbone mới
 # ============================================================
 
 exp_name: "exp040"
-description: "Nhóm O Exp040 — full candidate: multi-scale fusion + ET presence + boundary"
+description: "Nhóm Q Exp040 — ResNet34 U-Net backbone baseline"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -20,12 +20,12 @@ data:
   min_tumor_pixels: 100
 
 model:
-  name: "DisentangledFusionMultiScalePresenceUNet2D"
-  architecture: "disentangled_fusion_multiscale_presence_unet2d"
+  name: "ResNet34UNet2D"
+  architecture: "resnet34_unet2d"
   in_channels: 4
   num_classes: 3
   init_features: 64
-  return_features: false
+  encoder_weights: "imagenet"
 
 training:
   epochs: 30
@@ -34,12 +34,6 @@ training:
   loss: "dice_bce"
   loss_params:
     dice_weight: 0.5
-    hierarchy_weight: 0.1
-    boundary_weight: 0.05
-    boundary_kernel_size: 3
-  et_presence:
-    enabled: true
-    weight: 0.1
   optimizer: "adamw"
   num_workers: 0
   pin_memory: true

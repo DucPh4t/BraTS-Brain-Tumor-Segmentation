@@ -1,12 +1,12 @@
 # ============================================================
-# Exp021 — Kết hợp shared/private gọn nhẹ (Disentangled Fusion Lite)
-# Mô hình nền tảng: Exp019
-# Thay đổi: Thêm các nhánh chung/riêng (shared/private) kết hợp lọc qua cổng (gated fusion)
-# Mục tiêu: Thử nghiệm cơ chế kết hợp kiểu DFuse-Net trong cấu hình 2D
+# Exp021 — Kết hợp shared/private + Học tương phản gọn nhẹ
+# Mô hình nền tảng: Exp020
+# Thay đổi: Thêm hàm mất mát tương phản phụ trợ trên các đặc trưng riêng (private features)
+# Mục tiêu: Tăng tính nhất quán cho các nhánh phương thái độc lập
 # ============================================================
 
 exp_name: "exp021"
-description: "Nhóm H Exp021 — Disentangled Fusion Lite with shared/private modality branches"
+description: "Nhóm H Exp021 — Disentangled Fusion Lite + contrastive-aware learning"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -25,7 +25,7 @@ model:
   in_channels: 4
   num_classes: 3
   init_features: 64
-  return_features: false
+  return_features: true
 
 training:
   epochs: 30
@@ -34,6 +34,10 @@ training:
   loss: "dice_bce"
   loss_params:
     dice_weight: 0.5
+  contrastive:
+    enabled: true
+    weight: 0.1
+    temperature: 0.07
   optimizer: "adamw"
   num_workers: 0
   pin_memory: true

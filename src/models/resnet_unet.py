@@ -1,5 +1,5 @@
 """
-Mô tả: Kiến trúc mô hình ResNet34-UNet (Exp019 - Exp022) kết hợp khối Region Heads và kiểm soát phân cấp (Hierarchy Loss). Sử dụng mạng ResNet34 đã tiền huấn luyện làm encoder để tăng hiệu quả trích xuất đặc trưng.
+Mô tả: Kiến trúc mô hình ResNet34-UNet (Exp018 - Exp021) kết hợp khối Region Heads và kiểm soát phân cấp (Hierarchy Loss). Sử dụng mạng ResNet34 đã tiền huấn luyện làm encoder để tăng hiệu quả trích xuất đặc trưng.
 Đầu vào:
     x (torch.Tensor): Tensor ảnh MRI [Batch, Channels, Height, Width].
 Đầu ra:
@@ -217,59 +217,3 @@ class ResNet34RegionBranchesUNet2D(ResNet34UNet2D):
             [self.region_branches[region](features) for region in ("WT", "TC", "ET")],
             dim=1,
         )
-
-
-class ResNet34RegionHeadsDeepSupervisionUNet2D(ResNet34UNet2D):
-    """
-    ResNet34 region-heads U-Net với các đầu ra decoder phụ trợ phục vụ giám sát sâu (Deep Supervision).
-
-    Các logit cuối cùng giữ nguyên hình dạng giống như ResNet34RegionHeadsUNet2D.
-    Trong quá trình huấn luyện, các đầu ra phụ trợ cung cấp sự giám sát trực tiếp tại các
-    tỷ lệ giải mã trung gian, giúp các cấu trúc ET/TC nhỏ không bị bỏ sót khi chỉ học từ đầu ra phân giải cao cuối cùng.
-    """
-
-    def __init__(self, n_channels=4, n_classes=3, init_features=64, encoder_weights="imagenet", require_encoder_weights=False):
-        super().__init__(
-            n_channels=n_channels,
-            n_classes=n_classes,
-            init_features=init_features,
-            encoder_weights=encoder_weights,
-            region_heads=True,
-            require_encoder_weights=require_encoder_weights,
-        )
-        if n_classes != 3:
-            raise ValueError("ResNet34RegionHeadsDeepSupervisionUNet2D expects 3 BraTS region outputs.")
-
-        self.ds3 = nn.Conv2d(128, n_classes, kernel_size=1)          # 30 x 30
-        self.ds2 = nn.Conv2d(init_features, n_classes, kernel_size=1) # 60 x 60
-        self.ds1 = nn.Conv2d(init_features, n_classes, kernel_size=1) # 120 x 120
-
-    def forward(self, x):
-        input_size = x.shape[-2:]
-        x0 = self.stem(x)                  # 120 x 120
-        x1 = self.layer1(self.maxpool(x0)) # 60 x 60
-        x2 = self.layer2(x1)               # 30 x 30
-        x3 = self.layer3(x2)               # 15 x 15
-        x4 = self.layer4(x3)               # Kích thước 8 x 8 cho đầu vào 240 x 240
-
-        x = self.dec4(x4, x3)
-        dec3 = self.dec3(x, x2)
-        dec2 = self.dec2(dec3, x1)
-        dec1 = self.dec1(dec2, x0)
-
-        x = F.interpolate(dec1, size=input_size, mode="bilinear", align_corners=False)
-        x = self.dec0(x)
-        logits = torch.cat([
-            self.region_heads["WT"](x),
-            self.region_heads["TC"](x),
-            self.region_heads["ET"](x),
-        ], dim=1)
-
-        aux = {
-            "deep_supervision": [
-                self.ds3(dec3),
-                self.ds2(dec2),
-                self.ds1(dec1),
-            ]
-        }
-        return logits, aux

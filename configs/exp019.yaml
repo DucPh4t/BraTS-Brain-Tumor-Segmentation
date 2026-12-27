@@ -1,12 +1,12 @@
 # ============================================================
-# Exp019 — Nhánh mã hóa riêng biệt đa phương thái (Multi-modal Separate Stems)
-# Mô hình nền tảng: Dòng pipeline tốt nhất của Exp018/Exp013
-# Thay đổi: Mỗi phương thái MRI có một nhánh mã hóa (stem) gọn nhẹ riêng trước khi fusion sớm
-# Mục tiêu: Bảo toàn đặc trưng đặc thù của từng xung phương thái
+# Exp019 — Học tương phản gọn nhẹ (Contrastive-aware Learning Lite)
+# Mô hình nền tảng: Exp018
+# Thay đổi: Thêm hàm mất mát tương phản phụ trợ trên các đặc trưng nhánh mã hóa
+# Mục tiêu: Đồng bộ hóa thông tin giữa các cặp xung tích cực FLAIR-T2 và T1-T1ce
 # ============================================================
 
 exp_name: "exp019"
-description: "Nhóm G/H Exp019 — Multi-modal separate stems before U-Net fusion"
+description: "Nhóm H Exp019 — Exp018 + contrastive-aware learning on modality features"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -25,7 +25,7 @@ model:
   in_channels: 4
   num_classes: 3
   init_features: 64
-  return_features: false
+  return_features: true
 
 training:
   epochs: 30
@@ -34,6 +34,10 @@ training:
   loss: "dice_bce"
   loss_params:
     dice_weight: 0.5
+  contrastive:
+    enabled: true
+    weight: 0.1
+    temperature: 0.07
   optimizer: "adamw"
   num_workers: 0
   pin_memory: true

@@ -1,12 +1,12 @@
 # ============================================================
-# Exp035 — Hướng 1: Shared Encoder + Disentangled Region Heads
-# Mô hình nền tảng: Exp021
-# Thay đổi: Giữ nguyên lõi fusion chung/riêng, thay đầu ra 3 kênh bằng các nhánh độc lập
-# Mục tiêu: Giảm thiểu sự giao thoa đặc trưng giữa các vùng u
+# Exp035 — Hướng 1: Region Heads + Hierarchy Consistency
+# Mô hình nền tảng: Exp034
+# Thay đổi: Thêm hình phạt phân cấp khả vi đảm bảo logic ET <= TC <= WT
+# Mục tiêu: Đảm bảo tính nhất quán về mặt giải phẫu của khối u
 # ============================================================
 
 exp_name: "exp035"
-description: "Nhóm N Exp035 — Exp021 core + separate WT/TC/ET region heads"
+description: "Nhóm N Exp035 — Exp034 region heads + hierarchy consistency loss"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -34,6 +34,7 @@ training:
   loss: "dice_bce"
   loss_params:
     dice_weight: 0.5
+    hierarchy_weight: 0.1
   optimizer: "adamw"
   num_workers: 0
   pin_memory: true

@@ -1,12 +1,13 @@
 # ============================================================
 # Exp014 — Nhóm F: Optimizer & Scheduler
-# Mô hình nền tảng: Exp013
-# Thay đổi: AdamW kết hợp ReduceLROnPlateau
-# Mục tiêu: Hội tụ sâu hơn khi giảm LR
+# Mô hình nền tảng: Exp011, giữ thiết lập Dice + BCE (dice_weight 0.5)
+#   và đổi optimizer Adam → AdamW (weight decay mặc định 1e-5)
+# Thay đổi: AdamW kết hợp CosineAnnealingLR
+# Mục tiêu: Suy giảm LR mượt mà theo cosine
 # ============================================================
 
 exp_name: "exp014"
-description: "Nhóm F Exp014 — AdamW + ReduceLROnPlateau"
+description: "Nhóm F Exp014 — AdamW + CosineAnnealingLR"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -33,7 +34,7 @@ training:
   loss_params:
     dice_weight: 0.5
   optimizer: "adamw"
-  scheduler: "plateau"
+  scheduler: "cosine"
   num_workers: 0
   pin_memory: true
   monitor_metric: "mean_val_dice"

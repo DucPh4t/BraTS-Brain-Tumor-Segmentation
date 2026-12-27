@@ -1,12 +1,12 @@
 # ============================================================
-# Exp023 — Giai đoạn I: Tăng cường dữ liệu lúc dự báo (Test-Time Augmentation - TTA)
-# Mô hình nền tảng: Checkpoint của Exp021, không huấn luyện lại
-# Thay đổi: Lấy trung bình bản đồ xác suất của ảnh gốc và ảnh lật (ngang/dọc/cả hai)
-# Mục tiêu: Tăng độ tin cậy dự báo ở biên
+# Exp023 — Giai đoạn I: Tinh chỉnh ngưỡng trên tập Validation
+# Mô hình nền tảng: Checkpoint của Exp020, không huấn luyện lại
+# Thay đổi: Tinh chỉnh các ngưỡng WT/TC/ET trên tập validation
+# Mục tiêu: Cân bằng độ chính xác trên tập kiểm thử
 # ============================================================
 
 exp_name: "exp023"
-description: "Nhóm I Exp023 — Exp021 frozen checkpoint + TTA inference"
+description: "Nhóm I Exp023 — Exp020 frozen checkpoint + validation threshold tuning"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -40,8 +40,8 @@ training:
   monitor_metric: "mean_val_dice"
 
 evaluation:
-  source_exp: "exp021"
-  checkpoint_path: "outputs/exp021/best_model.pth"
+  source_exp: "exp020"
+  checkpoint_path: "outputs/exp020/best_model.pth"
   split: "test"
   batch_size: 16
   thresholds:
@@ -49,8 +49,14 @@ evaluation:
     TC: 0.5
     ET: 0.5
   tta:
+    enabled: false
+  threshold_tuning:
     enabled: true
-    flips: ["none", "h", "w", "hw"]
+    split: "val"
+    grids:
+      WT: [0.45, 0.50, 0.55]
+      TC: [0.40, 0.45, 0.50, 0.55]
+      ET: [0.30, 0.35, 0.40, 0.45, 0.50]
   postprocess:
     enabled: false
     enforce_hierarchy: true

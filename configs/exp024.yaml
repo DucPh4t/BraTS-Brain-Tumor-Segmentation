@@ -1,12 +1,12 @@
 # ============================================================
-# Exp024 — Giai đoạn I: Tinh chỉnh ngưỡng trên tập Validation
-# Mô hình nền tảng: Checkpoint của Exp021, không huấn luyện lại
-# Thay đổi: Tinh chỉnh các ngưỡng WT/TC/ET trên tập validation
-# Mục tiêu: Cân bằng độ chính xác trên tập kiểm thử
+# Exp024 — Giai đoạn I: Tinh chỉnh ngưỡng kết hợp TTA
+# Mô hình nền tảng: Checkpoint của Exp020, không huấn luyện lại
+# Thay đổi: Tinh chỉnh ngưỡng WT/TC/ET kết hợp bật TTA
+# Mục tiêu: Tối ưu hóa tham số dự phòng TTA
 # ============================================================
 
 exp_name: "exp024"
-description: "Nhóm I Exp024 — Exp021 frozen checkpoint + validation threshold tuning"
+description: "Nhóm I Exp024 — Exp020 frozen checkpoint + TTA-aware threshold tuning"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -40,8 +40,8 @@ training:
   monitor_metric: "mean_val_dice"
 
 evaluation:
-  source_exp: "exp021"
-  checkpoint_path: "outputs/exp021/best_model.pth"
+  source_exp: "exp020"
+  checkpoint_path: "outputs/exp020/best_model.pth"
   split: "test"
   batch_size: 16
   thresholds:
@@ -49,10 +49,12 @@ evaluation:
     TC: 0.5
     ET: 0.5
   tta:
-    enabled: false
+    enabled: true
+    flips: ["none", "h", "w", "hw"]
   threshold_tuning:
     enabled: true
     split: "val"
+    top_k_hd95: 5
     grids:
       WT: [0.45, 0.50, 0.55]
       TC: [0.40, 0.45, 0.50, 0.55]
@@ -60,3 +62,5 @@ evaluation:
   postprocess:
     enabled: false
     enforce_hierarchy: true
+  et_rescue:
+    enabled: false

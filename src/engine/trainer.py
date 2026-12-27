@@ -22,8 +22,6 @@ from src.utils.losses import (
     focal_tversky_loss,
     dice_bce_loss,
     weighted_dice_bce_loss,
-    region_adaptive_dice_bce_loss,
-    et_positive_adaptive_dice_bce_loss,
     dice_focal_loss,
     boundary_consistency_loss,
     hierarchy_consistency_loss,
@@ -106,8 +104,6 @@ class Trainer:
             "epoch_seconds": [],
             "peak_gpu_memory_mb": [],
             "optimizer_steps": [],
-            "train_modality_gate": [],
-            "val_modality_gate": [],
         })
         self.validation_3d_cfg = self.config.get("validation_3d", {})
         train_subjects, val_subjects, test_subjects = get_subject_splits(self.config)
@@ -156,8 +152,6 @@ class Trainer:
                 "epoch_seconds",
                 "peak_gpu_memory_mb",
                 "optimizer_steps",
-                "train_modality_gate",
-                "val_modality_gate",
             ):
                 self.history.setdefault(key, [])
             self._restore_rng_state(checkpoint.get("rng_state"))
@@ -219,7 +213,6 @@ class Trainer:
         hierarchy_weight = float(loss_kwargs.pop("hierarchy_weight", 0.0))
         boundary_weight = float(loss_kwargs.pop("boundary_weight", 0.0))
         boundary_kernel_size = int(loss_kwargs.pop("boundary_kernel_size", 3))
-        boundary_channel = loss_kwargs.pop("boundary_channel", None)
 
         if loss_type == "bce":
             loss = F.binary_cross_entropy(preds, masks)
@@ -229,10 +222,6 @@ class Trainer:
             loss = dice_bce_loss(preds, masks, **loss_kwargs)
         elif loss_type == "weighted_dice_bce":
             loss = weighted_dice_bce_loss(preds, masks, **loss_kwargs)
-        elif loss_type == "region_adaptive_dice_bce":
-            loss = region_adaptive_dice_bce_loss(preds, masks, **loss_kwargs)
-        elif loss_type == "et_positive_adaptive_dice_bce":
-            loss = et_positive_adaptive_dice_bce_loss(preds, masks, **loss_kwargs)
         elif loss_type == "dice_focal":
             loss = dice_focal_loss(preds, masks, **loss_kwargs)
         else:  # mặc định: dice loss
@@ -246,104 +235,17 @@ class Trainer:
             components["hierarchy_raw"] = float(hierarchy_raw.detach().item())
             components["hierarchy_weighted"] = float(hierarchy_weighted.detach().item())
         if boundary_weight > 0:
-            boundary_preds, boundary_masks = preds, masks
-            if boundary_channel is not None:
-                channel_to_idx = {"WT": 0, "TC": 1, "ET": 2}
-                if boundary_channel not in channel_to_idx:
-                    raise ValueError(
-                        f"boundary_channel must be one of {list(channel_to_idx)}, got {boundary_channel}"
-                    )
-                channel_idx = channel_to_idx[boundary_channel]
-                boundary_preds = preds[:, channel_idx:channel_idx + 1]
-                boundary_masks = masks[:, channel_idx:channel_idx + 1]
-            boundary_raw = boundary_consistency_loss(
-                boundary_preds,
-                boundary_masks,
-                kernel_size=boundary_kernel_size,
-            )
+            boundary_raw = boundary_consistency_loss(preds, masks, kernel_size=boundary_kernel_size)
             loss = loss + boundary_weight * boundary_raw
             components["boundary_raw"] = float(boundary_raw.detach().item())
             components["boundary_weighted"] = float((boundary_weight * boundary_raw).detach().item())
         components["total"] = float(loss.detach().item())
         return (loss, components) if return_components else loss
 
-    def _compute_deep_supervision_loss(self, aux, masks):
-        ds_cfg = self.config["training"].get("deep_supervision", {})
-        if not ds_cfg.get("enabled", False):
-            return None
-        outputs = aux.get("deep_supervision") if isinstance(aux, dict) else None
-        if not outputs:
-            return None
-
-        weights = ds_cfg.get("weights", [0.5, 0.25, 0.125])
-        if len(weights) != len(outputs):
-            raise ValueError(
-                f"deep_supervision.weights must have {len(outputs)} values, got {len(weights)}"
-            )
-
-        total_weight = float(sum(weights))
-        if total_weight <= 0:
-            raise ValueError("deep_supervision.weights must sum to a positive value")
-
-        ds_loss = 0.0
-        for output, weight in zip(outputs, weights):
-            aux_masks = F.interpolate(masks, size=output.shape[-2:], mode="nearest")
-            aux_probs = torch.sigmoid(output)
-            ds_loss = ds_loss + (float(weight) / total_weight) * self._compute_loss(aux_probs, aux_masks)
-        return ds_loss
-
     def _unpack_model_output(self, output):
         if isinstance(output, tuple):
             return output
         return output, {}
-
-    @staticmethod
-    def _accumulate_modality_gate(accumulator, aux):
-        gate = aux.get("modality_gate") if isinstance(aux, dict) else None
-        if gate is None:
-            return accumulator
-        if gate.ndim != 2:
-            raise ValueError(
-                f"modality_gate must have shape [B, M], got {tuple(gate.shape)}"
-            )
-        values = gate.detach().float()
-        if accumulator is None:
-            return {
-                "sum": values.sum(dim=0),
-                "min": values.amin(dim=0),
-                "max": values.amax(dim=0),
-                "count": int(values.shape[0]),
-            }
-        if accumulator["sum"].shape[0] != values.shape[1]:
-            raise ValueError("modality_gate changed modality count within one epoch.")
-        accumulator["sum"] = accumulator["sum"] + values.sum(dim=0)
-        accumulator["min"] = torch.minimum(accumulator["min"], values.amin(dim=0))
-        accumulator["max"] = torch.maximum(accumulator["max"], values.amax(dim=0))
-        accumulator["count"] += int(values.shape[0])
-        return accumulator
-
-    @staticmethod
-    def _summarize_modality_gate(accumulator):
-        if accumulator is None:
-            return None
-        count = max(int(accumulator["count"]), 1)
-        means = (accumulator["sum"] / count).cpu().tolist()
-        minima = accumulator["min"].cpu().tolist()
-        maxima = accumulator["max"].cpu().tolist()
-        default_names = ("FLAIR", "T1", "T1ce", "T2")
-        names = (
-            default_names
-            if len(means) == len(default_names)
-            else tuple(f"modality_{idx}" for idx in range(len(means)))
-        )
-        return {
-            name: {
-                "mean": float(mean),
-                "min": float(minimum),
-                "max": float(maximum),
-            }
-            for name, mean, minimum, maximum in zip(names, means, minima, maxima)
-        }
 
     def _compute_contrastive_loss(self, aux):
         contrastive_cfg = self.config["training"].get("contrastive", {})
@@ -565,7 +467,6 @@ class Trainer:
             train_loss = 0.0
             component_totals = {}
             optimizer_steps = 0
-            train_gate_accumulator = None
             num_train_batches = len(self.train_loader)
             self.optimizer.zero_grad(set_to_none=True)
             pbar = tqdm(self.train_loader, desc=f"Epoch {epoch+1}/{self.epochs} [Train]")
@@ -573,18 +474,10 @@ class Trainer:
                 imgs, masks = imgs.to(self.device), masks.to(self.device)
 
                 preds, aux = self._unpack_model_output(self.model(imgs))
-                train_gate_accumulator = self._accumulate_modality_gate(
-                    train_gate_accumulator,
-                    aux,
-                )
                 probs = torch.sigmoid(preds) # Áp dụng sigmoid trước loss (hàm loss nhận xác suất probs, không nhận logits)
                 loss, loss_components = self._compute_loss(probs, masks, return_components=True)
                 for key, value in loss_components.items():
                     component_totals[key] = component_totals.get(key, 0.0) + value
-                deep_supervision_loss = self._compute_deep_supervision_loss(aux, masks)
-                if deep_supervision_loss is not None:
-                    weight = self.config["training"]["deep_supervision"].get("weight", 0.3)
-                    loss = loss + weight * deep_supervision_loss
                 contrastive_loss = self._compute_contrastive_loss(aux)
                 if contrastive_loss is not None:
                     weight = self.config["training"]["contrastive"].get("weight", 0.1)
@@ -623,7 +516,6 @@ class Trainer:
             self.model.eval()
             val_loss = 0.0
             val_dice_wt, val_dice_tc, val_dice_et = [], [], []
-            val_gate_accumulator = None
             run_3d_validation = self._should_run_3d_validation(epoch)
             val3d_state = self._new_val3d_accumulator() if run_3d_validation else None
             val_sample_offset = 0
@@ -646,16 +538,8 @@ class Trainer:
                     val_sample_offset += batch_size
                     imgs, masks = imgs.to(self.device), masks.to(self.device)
                     preds, aux = self._unpack_model_output(self.model(imgs))
-                    val_gate_accumulator = self._accumulate_modality_gate(
-                        val_gate_accumulator,
-                        aux,
-                    )
                     probs = torch.sigmoid(preds) # Áp dụng sigmoid trước loss
                     loss  = self._compute_loss(probs, masks)
-                    deep_supervision_loss = self._compute_deep_supervision_loss(aux, masks)
-                    if deep_supervision_loss is not None:
-                        weight = self.config["training"]["deep_supervision"].get("weight", 0.3)
-                        loss = loss + weight * deep_supervision_loss
                     contrastive_loss = self._compute_contrastive_loss(aux)
                     if contrastive_loss is not None:
                         weight = self.config["training"]["contrastive"].get("weight", 0.1)
@@ -686,17 +570,8 @@ class Trainer:
             avg_val   = val_loss / len(self.val_loader)
             mean_dice = (np.mean(val_dice_wt) + np.mean(val_dice_tc) + np.mean(val_dice_et)) / 3
 
-            train_gate_summary = self._summarize_modality_gate(train_gate_accumulator)
-            val_gate_summary = self._summarize_modality_gate(val_gate_accumulator)
 
             print(f"-> Epoch {epoch+1:02d} | Train Loss: {avg_train:.4f} | Val Loss: {avg_val:.4f} | Mean Dice: {mean_dice:.4f}")
-            if val_gate_summary is not None:
-                gate_means = ", ".join(
-                    f"{name}={stats['mean']:.3f}"
-                    for name, stats in val_gate_summary.items()
-                )
-                print(f"   [GATE] Validation mean reliability: {gate_means}")
-            
             # Cập nhật Scheduler
             if self.scheduler is not None:
                 if isinstance(self.scheduler, torch.optim.lr_scheduler.ReduceLROnPlateau):
@@ -707,8 +582,6 @@ class Trainer:
             self.history["train_loss"].append(avg_train)
             self.history["val_loss"].append(avg_val)
             self.history["val_dice"].append(mean_dice)
-            self.history["train_modality_gate"].append(train_gate_summary)
-            self.history["val_modality_gate"].append(val_gate_summary)
             
             # Lưu mô hình tốt nhất (best model) dựa trên chỉ số Mean Validation Dice, thay vì Validation Loss
             if mean_dice > self.best_val_dice:

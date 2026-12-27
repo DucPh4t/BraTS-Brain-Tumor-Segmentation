@@ -1,5 +1,5 @@
 """
-Mô tả: Kiến trúc mô hình U-Net đa phương thái (Multi-modal U-Net) cho ảnh MRI (Exp023 - Exp042). Thiết kế các nhánh encoder riêng biệt (disentangled stems) cho từng loại xung (FLAIR, T1, T1ce, T2) trước khi thực hiện fusion.
+Mô tả: Kiến trúc mô hình U-Net đa phương thái (Multi-modal U-Net) cho ảnh MRI (Exp022 - Exp040). Thiết kế các nhánh encoder riêng biệt (disentangled stems) cho từng loại xung (FLAIR, T1, T1ce, T2) trước khi thực hiện fusion.
 Đầu vào:
     x (torch.Tensor): Tensor ảnh MRI [Batch, Channels, Height, Width].
 Đầu ra:
@@ -190,7 +190,7 @@ class DisentangledFusionRegionHeadsUNet2D(nn.Module):
     """
     Khung xương kết hợp shared/private (disentangled fusion) với các nhánh dự đoán WT/TC/ET độc lập.
 
-    Giữ lại phần cốt lõi của kết hợp shared/private ở Exp021, nhưng tránh việc bắt buộc tất cả các vùng u BraTS
+    Giữ lại phần cốt lõi của kết hợp shared/private ở Exp020, nhưng tránh việc bắt buộc tất cả các vùng u BraTS
     phải dùng chung một bộ phân loại 1x1 cuối cùng.
     """
 
@@ -289,7 +289,7 @@ class DisentangledFusionRegionHeadsUNet2D(nn.Module):
 
 class DisentangledFusionRegionHeadsPresenceUNet2D(DisentangledFusionRegionHeadsUNet2D):
     """
-    Kiến trúc Exp036 tích hợp thêm cổng dự đoán sự hiện diện của vùng ET (ET presence gate).
+    Kiến trúc Exp035 tích hợp thêm cổng dự đoán sự hiện diện của vùng ET (ET presence gate).
 
     Nhánh phụ trợ dự đoán xem lát cắt có chứa vùng ET hay không từ bottleneck.
     Logit của nó được cộng như một tiên nghiệm toàn cục vào logit phân đoạn ET, giúp mô hình
@@ -356,7 +356,7 @@ class DisentangledFusionMultiScaleRegionHeadsUNet2D(nn.Module):
     """
     Kết hợp shared/private đa tỷ lệ (Multi-scale fusion) kết hợp các nhánh dự đoán đặc thù theo vùng u.
 
-    Khác với Exp021/036, quá trình fusion không bị giới hạn ở bản đồ đặc trưng độ phân giải cao đầu tiên.
+    Khác với Exp020/036, quá trình fusion không bị giới hạn ở bản đồ đặc trưng độ phân giải cao đầu tiên.
     Các đặc trưng riêng của từng xung được truyền và lọc qua cổng ở mỗi mức tỷ lệ encoder trước khi giải mã.
     """
 
@@ -627,7 +627,7 @@ class DisentangledFusionAttentionUNet2D(nn.Module):
     """
     Mô hình kết hợp shared/private tích hợp cổng chú ý (Attention Gates) trên các đường skip connection.
 
-    Giữ cơ chế kết hợp shared/private của Exp021, sau đó lọc các kết nối tắt skip connection truyền sang decoder
+    Giữ cơ chế kết hợp shared/private của Exp020, sau đó lọc các kết nối tắt skip connection truyền sang decoder
     bằng cổng chú ý để giảm bớt sự nhầm lẫn giữa các phân vùng u phụ TC/ET.
     """
 

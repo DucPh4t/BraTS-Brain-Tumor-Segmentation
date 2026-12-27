@@ -101,10 +101,10 @@ def get_slice_frame(s_idx, vols, preds_dict, sid):
     panels = [
         (f_s, "FLAIR", None, True),
         (gt_o, "Ground Truth", None, False),
-        ("exp021", "Exp021 (Base)", preds_dict["exp021"], False),
-        ("exp036", "Exp036 (Heads)", preds_dict["exp036"], False),
-        ("exp043", "Exp043 (ResNet)", preds_dict["exp043"], False),
-        ("exp045", "Exp045 (ET Loss)", preds_dict["exp045"], False)
+        ("exp020", "Exp020 (Base)", preds_dict["exp020"], False),
+        ("exp035", "Exp035 (Heads)", preds_dict["exp035"], False),
+        ("exp041", "Exp041 (ResNet)", preds_dict["exp041"], False),
+        ("exp043", "Exp043 (Weighted BCE)", preds_dict["exp043"], False)
     ]
     
     for i in range(6):
@@ -165,17 +165,17 @@ def main():
     
     print("Loading models...")
     models = {
-        "exp021": DisentangledFusionUNet2D(n_channels=4, n_classes=3, init_features=64).to(device),
-        "exp036": DisentangledFusionRegionHeadsUNet2D(n_channels=4, n_classes=3, init_features=64).to(device),
-        "exp043": ResNet34RegionHeadsUNet2D(n_channels=4, n_classes=3, init_features=64, encoder_weights=None).to(device),
-        "exp045": ResNet34RegionHeadsUNet2D(n_channels=4, n_classes=3, init_features=64, encoder_weights=None).to(device)
+        "exp020": DisentangledFusionUNet2D(n_channels=4, n_classes=3, init_features=64).to(device),
+        "exp035": DisentangledFusionRegionHeadsUNet2D(n_channels=4, n_classes=3, init_features=64).to(device),
+        "exp041": ResNet34RegionHeadsUNet2D(n_channels=4, n_classes=3, init_features=64, encoder_weights=None).to(device),
+        "exp043": ResNet34RegionHeadsUNet2D(n_channels=4, n_classes=3, init_features=64, encoder_weights=None).to(device)
     }
     
     try:
-        models["exp021"].load_state_dict(torch.load("outputs/exp021/best_model.pth", map_location=device, weights_only=True))
-        models["exp036"].load_state_dict(torch.load("outputs/exp036/best_model.pth", map_location=device, weights_only=True))
+        models["exp020"].load_state_dict(torch.load("outputs/exp020/best_model.pth", map_location=device, weights_only=True))
+        models["exp035"].load_state_dict(torch.load("outputs/exp035/best_model.pth", map_location=device, weights_only=True))
+        models["exp041"].load_state_dict(torch.load("outputs/exp041/best_model.pth", map_location=device, weights_only=True))
         models["exp043"].load_state_dict(torch.load("outputs/exp043/best_model.pth", map_location=device, weights_only=True))
-        models["exp045"].load_state_dict(torch.load("outputs/exp045/best_model.pth", map_location=device, weights_only=True))
     except Exception as e:
         print(f"Error loading checkpoints: {e}")
         return

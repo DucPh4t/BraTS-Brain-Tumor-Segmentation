@@ -248,14 +248,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data_dir", type=str, required=True, help="Path to BraTS2020 Training Data root")
     parser.add_argument("--n_subjects", type=int, default=-1, help="Limit number of subjects for fast testing")
-    parser.add_argument("--ckpt_path", type=str, default="outputs/exp018/best_model.pth", help="Path to best_model.pth")
-    parser.add_argument("--results_path", type=str, default="outputs/exp018/results.json", help="Path to results.json")
+    parser.add_argument("--ckpt_path", type=str, default="outputs/exp017/best_model.pth", help="Path to best_model.pth")
+    parser.add_argument("--results_path", type=str, default="outputs/exp017/results.json", help="Path to results.json")
     args = parser.parse_args()
     
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"[INFO] Using device: {device}")
     
-    out_dir = "outputs/figures/exp018"
+    out_dir = "outputs/figures/exp017"
     os.makedirs(out_dir, exist_ok=True)
     
     # 1. Model Fix

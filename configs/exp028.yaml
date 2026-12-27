@@ -1,35 +1,34 @@
 # ============================================================
-# Exp028 — Giai đoạn III: Kết hợp shared/private 2.5D thực tế
-# Mô hình nền tảng: Công thức Exp021, huấn luyện lại với các lát cắt lân cận
-# Thay đổi: Mỗi phương thái đóng góp 3 lát cắt trục -> 12 kênh đầu vào
-# Mục tiêu: Bổ sung thông tin ngữ cảnh chiều thứ 3
+# Exp028 — Giai đoạn L: Checkpoint Attention + Dự báo TTA
+# Mô hình nền tảng: Checkpoint của Exp017, không huấn luyện lại
+# Thay đổi: Lấy trung bình bản đồ xác suất ảnh gốc và ảnh lật với mô hình Attention
+# Mục tiêu: Đánh giá TTA trên Attention U-Net
 # ============================================================
 
 exp_name: "exp028"
-description: "Nhóm K Exp028 — 2.5D Disentangled Fusion with 3-slice context per modality"
+description: "Nhóm L Exp028 — Exp017 Attention U-Net frozen checkpoint + TTA inference"
 
 data:
   root_dir: "KAGGLE_PATH"
   split_type: "stratified"
   slice_range: [0, 155]
   normalization: "zscore_clip"
-  augmentation: true
+  augmentation: false
   sampling: "fixed"
-  cache_volumes: true
-  context_slices: 3
+  cache_volumes: false
+  context_slices: 0
   min_tumor_pixels: 100
 
 model:
-  name: "DisentangledFusionUNet2_5D"
-  architecture: "disentangled_fusion_unet2_5d"
-  in_channels: 12
+  name: "AttentionUNet2D"
+  architecture: "attention_unet2d"
+  in_channels: 4
   num_classes: 3
   init_features: 64
-  return_features: false
 
 training:
-  epochs: 30
-  batch_size: 8
+  epochs: 0
+  batch_size: 16
   lr: 0.0001
   loss: "dice_bce"
   loss_params:
@@ -40,8 +39,10 @@ training:
   monitor_metric: "mean_val_dice"
 
 evaluation:
+  source_exp: "exp017"
+  checkpoint_path: "outputs/exp017/best_model.pth"
   split: "test"
-  batch_size: 8
+  batch_size: 16
   thresholds:
     WT: 0.5
     TC: 0.5

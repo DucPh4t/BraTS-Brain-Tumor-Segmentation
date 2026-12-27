@@ -1,12 +1,12 @@
 # ============================================================
-# Exp029 — Giai đoạn L: Checkpoint Attention + Dự báo TTA
-# Mô hình nền tảng: Checkpoint của Exp018, không huấn luyện lại
-# Thay đổi: Lấy trung bình bản đồ xác suất ảnh gốc và ảnh lật với mô hình Attention
-# Mục tiêu: Đánh giá TTA trên Attention U-Net
+# Exp029 — Giai đoạn L: Checkpoint Attention + Tinh chỉnh ngưỡng kết hợp TTA
+# Mô hình nền tảng: Checkpoint của Exp017, không huấn luyện lại
+# Thay đổi: Tinh chỉnh ngưỡng WT/TC/ET kết hợp TTA trên mô hình Attention
+# Mục tiêu: Tối ưu hóa ngưỡng dự phòng cho Attention
 # ============================================================
 
 exp_name: "exp029"
-description: "Nhóm L Exp029 — Exp018 Attention U-Net frozen checkpoint + TTA inference"
+description: "Nhóm L Exp029 — Exp017 Attention U-Net + TTA-aware threshold tuning"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -39,8 +39,8 @@ training:
   monitor_metric: "mean_val_dice"
 
 evaluation:
-  source_exp: "exp018"
-  checkpoint_path: "outputs/exp018/best_model.pth"
+  source_exp: "exp017"
+  checkpoint_path: "outputs/exp017/best_model.pth"
   split: "test"
   batch_size: 16
   thresholds:
@@ -50,6 +50,14 @@ evaluation:
   tta:
     enabled: true
     flips: ["none", "h", "w", "hw"]
+  threshold_tuning:
+    enabled: true
+    split: "val"
+    top_k_hd95: 5
+    grids:
+      WT: [0.45, 0.50, 0.55]
+      TC: [0.40, 0.45, 0.50, 0.55]
+      ET: [0.30, 0.35, 0.40, 0.45, 0.50]
   postprocess:
     enabled: false
     enforce_hierarchy: true

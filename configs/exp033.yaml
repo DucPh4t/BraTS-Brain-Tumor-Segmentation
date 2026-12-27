@@ -1,12 +1,12 @@
 # ============================================================
-# Exp033 — Chuẩn hóa CLAHE trên T1ce
+# Exp033 — Chuẩn hóa CLAHE trên FLAIR và T1ce
 # Mô hình nền tảng: Exp004
-# Thay đổi: zscore_clip -> zscore_clip + CLAHE chỉ trên xung T1ce
-# Mục tiêu: Tăng cường tương phản cục bộ để làm nổi bật vùng ET
+# Thay đổi: zscore_clip -> zscore_clip + CLAHE trên cả xung FLAIR và T1ce
+# Mục tiêu: Tăng cường tương phản cho cả vùng phù nề WT và vùng ET
 # ============================================================
 
 exp_name: "exp033"
-description: "Nhóm B2 Exp033 — Z-score clip + CLAHE T1ce-only screening with UNet32"
+description: "Nhóm B2 Exp033 — Z-score clip + CLAHE FLAIR/T1ce screening with UNet32"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -14,7 +14,7 @@ data:
   slice_range: [0, 155]
   normalization: "zscore_clip_clahe"
   clahe:
-    modalities: ["t1ce"]
+    modalities: ["flair", "t1ce"]
     clip_percentiles: [0.5, 99.5]
     clip_limit: 0.01
     kernel_size: 32

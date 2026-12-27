@@ -1,43 +1,40 @@
 # ============================================================
-# Exp034 — Chuẩn hóa CLAHE trên FLAIR và T1ce
-# Mô hình nền tảng: Exp004
-# Thay đổi: zscore_clip -> zscore_clip + CLAHE trên cả xung FLAIR và T1ce
-# Mục tiêu: Tăng cường tương phản cho cả vùng phù nề WT và vùng ET
+# Exp034 — Hướng 1: Shared Encoder + Disentangled Region Heads
+# Mô hình nền tảng: Exp020
+# Thay đổi: Giữ nguyên lõi fusion chung/riêng, thay đầu ra 3 kênh bằng các nhánh độc lập
+# Mục tiêu: Giảm thiểu sự giao thoa đặc trưng giữa các vùng u
 # ============================================================
 
 exp_name: "exp034"
-description: "Nhóm B2 Exp034 — Z-score clip + CLAHE FLAIR/T1ce screening with UNet32"
+description: "Nhóm N Exp034 — Exp020 core + separate WT/TC/ET region heads"
 
 data:
   root_dir: "KAGGLE_PATH"
   split_type: "stratified"
   slice_range: [0, 155]
-  normalization: "zscore_clip_clahe"
-  clahe:
-    modalities: ["flair", "t1ce"]
-    clip_percentiles: [0.5, 99.5]
-    clip_limit: 0.01
-    kernel_size: 32
-    nbins: 256
-    min_brain_pixels: 100
-  augmentation: false
+  normalization: "zscore_clip"
+  augmentation: true
   sampling: "fixed"
   cache_volumes: true
   context_slices: 0
   min_tumor_pixels: 100
 
 model:
-  name: "UNet2D"
+  name: "DisentangledFusionRegionHeadsUNet2D"
+  architecture: "disentangled_fusion_region_heads_unet2d"
   in_channels: 4
-  out_channels: 3
-  init_features: 32
+  num_classes: 3
+  init_features: 64
+  return_features: false
 
 training:
   epochs: 30
   batch_size: 16
   lr: 0.0001
-  loss: "dice"
-  optimizer: "adam"
+  loss: "dice_bce"
+  loss_params:
+    dice_weight: 0.5
+  optimizer: "adamw"
   num_workers: 0
   pin_memory: true
   monitor_metric: "mean_val_dice"

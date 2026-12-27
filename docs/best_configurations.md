@@ -1,93 +1,40 @@
-# 🏆 Cẩm Nang Cấu Hình Mô Hình Xuất Sắc Nhất (Best Configurations Guide)
+# Hướng dẫn tra cứu cấu hình BraTS
 
-Tài liệu này tổng hợp và phân loại các cấu hình **mạnh nhất và tiêu biểu nhất** của toàn bộ đề tài ĐATN MRI (53 thí nghiệm), phục vụ cho việc lựa chọn mô hình báo cáo trong luận văn, slide bảo vệ và ứng dụng thực tế.
+## Exp041 · ResNet34 U-Net phân cấp
 
----
+Đây là mô hình chủ lực của đồ án. Trên 39 ca kiểm thử BraTS 2020, mô hình đạt **Mean Dice 85,51%**, cao nhất trong các lượt huấn luyện độc lập đã báo cáo. Mean HD95 đạt **10,84 mm**.
 
-## 🥇 1. Mô Hình Chủ Lực Toàn Diện (Primary Champion): `Exp043`
+| Thành phần | Thiết lập |
+|---|---|
+| Kiến trúc | ResNet34 khởi tạo từ ImageNet, bộ giải mã U-Net, ba đầu ra WT, TC, ET |
+| Đầu vào | Một lát axial gồm bốn kênh FLAIR, T1, T1ce, T2 với kích thước 240 × 240 |
+| Hàm mất mát | 0,5 Dice loss + 0,5 BCE + 0,1 loss phân cấp |
+| Huấn luyện | AdamW (weight decay mặc định 10⁻⁵), tốc độ học 0,0001, không dùng lịch học, batch 16, seed 42 |
+| Chọn checkpoint | 30 epoch theo cấu hình và lịch sử. Dice xác thực theo batch lát cắt cao nhất ở epoch 28 |
+| Kiểm thử | Ngưỡng 0,5 cho ba vùng. Tắt TTA, hậu xử lý và cơ chế cứu ET |
 
-> **Đại diện chính cho Đồ Án Tốt Nghiệp — Đạt Mean Dice cao nhất trên toàn bộ 53 thí nghiệm.**
+Tệp cấu hình [exp041.yaml](../configs/exp041.yaml). Checkpoint đã đánh giá nằm trong `outputs/exp041/best_model.pth` nếu có bản kết quả cục bộ.
 
-### 📋 Thông số kỹ thuật chi tiết:
-| Thành phần | Cấu hình & Giá trị | Ý nghĩa kỹ thuật |
-| :--- | :--- | :--- |
-| **File cấu hình** | `configs/exp043.yaml` | Tái lập chính xác 100% bằng lệnh CLI |
-| **File checkpoint** | `outputs/exp043/best_model.pth` | Checkpoint lưu lúc 3D validation Dice đạt cực đại |
-| **Kiến trúc Encoder** | `ResNet34` (khởi tạo ImageNet) | Trích xuất đặc trưng sâu, độ phức tạp tính toán vừa phải |
-| **Kiến trúc Decoder** | `U-Net Decoder` với Skip Connections | Khôi phục độ phân giải và bảo toàn ranh giới chi tiết |
-| **Đầu ra dự đoán** | **3 Region-Specific Heads (1x1 Conv)** | Tách riêng 3 luồng dự đoán cho WT, TC, ET |
-| **Hàm mất mát** | $0.5 \mathcal{L}_{Dice} + 0.5 \mathcal{L}_{BCE} + 0.1 \mathcal{L}_{hier}$ | Kết hợp phân đoạn chuẩn với ràng buộc phân cấp giải phẫu |
-| **Tiền xử lý** | `Z-score Clip` (1% - 99%) | Chuẩn hóa cường độ ảnh MRI không phá hỏng phân phối gốc |
-| **Tăng cường dữ liệu** | `Random Horizontal & Vertical Flip` | Tăng độ bền vững hình học mà không méo mó ảnh |
-| **Lấy mẫu lát cắt** | `Fixed (All 155 Slices)` | Giữ nguyên trật tự không gian 3D của toàn bộ thể tích não |
-| **Bộ tối ưu hóa** | `AdamW (lr=1e-4, weight_decay=1e-5)` | Huấn luyện ổn định và hội tụ mượt mà |
+## Exp043 · Đối chứng BCE có trọng số
 
-### 📊 Kết quả kiểm thử thực nghiệm (BraTS 2020 Test Set — 39 ca):
-- **Mean Dice**: **85.51%** 🥇 *(Cao nhất toàn dự án)*
-- **Whole Tumor (WT)**: **90.81%** (Std: $\pm 5.79$, Median: $93.33\%$)
-- **Tumor Core (TC)**: **86.42%** (Std: $\pm 12.45$, Median: $91.87\%$)
-- **Enhancing Tumor (ET)**: **79.29%** (Std: $\pm 21.25$, Median: $85.76\%$)
-- **Mean HD95**: **10.84 mm**
+[exp043.yaml](../configs/exp043.yaml) giữ kiến trúc, Dice loss và loss phân cấp của Exp041. Trọng số BCE cho WT, TC và ET lần lượt là 1,0, 1,2 và 1,5. Mean Dice giảm từ **85,51% xuống 84,96%**, còn Mean HD95 giảm từ **10,84 xuống 7,42 mm**.
 
----
+Ca 307 giải thích phần lớn mức giảm HD95. Exp041 dự đoán ET rỗng và nhận mức phạt 373,13 mm. Exp043 đạt 30,80 mm ở ca này, với Dice ET vẫn bằng 0 do hai mặt nạ rời nhau. Trung vị HD95 ET của cả hai cấu hình là 2,00 mm. Khi xét 38 ca còn lại, Mean HD95 ET tăng từ 12,60 lên 13,17 mm.
 
-## 🎯 2. Mô Hình Chuẩn Xác Vùng Biên Nhất (Best Boundary Precision): `Exp045`
+## Các đối chứng liên quan
 
-> **Mô hình tối ưu hóa khoảng cách Hausdorff — Đường biên các vùng u mượt và sắc nét nhất.**
+- **Exp034 và Exp035.** Cặp hợp nhất chung–riêng với ba đầu ra giúp khảo sát loss phân cấp. Mean Dice tăng từ 83,10% lên 85,25% khi thêm loss. Hồ sơ chưa có phép đo riêng về mức tuân thủ quan hệ lồng nhau.
 
-### 📋 Điểm khác biệt so với Exp043:
-- Giữ nguyên toàn bộ kiến trúc và tiền xử lý của `Exp043`.
-- Nâng cấp hàm mất mát với **Mild Channel-Weighted BCE**:
-  $$\text{Trọng số BCE}: \quad w_{WT} = 1.0, \quad w_{TC} = 1.2, \quad w_{ET} = 1.5$$
-- Tăng mức phạt lỗi cho các vùng u nhỏ khó phân đoạn (TC và ET).
+## Chạy đánh giá
 
-### 📊 Kết quả kiểm thử thực nghiệm:
-- **Mean HD95**: **7.42 mm** 🥇 *(Cải thiện vượt bậc từ 10.84 mm xuống 7.42 mm)*
-- **HD95 Whole Tumor (WT)**: **4.01 mm** (so với 6.20 mm của Exp043)
-- **HD95 Enhancing Tumor (ET)**: **13.62 mm** (so với 21.84 mm của Exp043)
-- **Mean Dice**: **84.96%** *(Chỉ giảm nhẹ 0.55% so với Exp043 nhưng chất lượng biên hình học đẹp hơn rõ rệt)*
+Sau khi cấu hình đường dẫn dữ liệu và chuẩn bị checkpoint tương ứng, chạy từ thư mục gốc.
 
----
+```bash
+python main.py --config configs/exp041.yaml --mode eval
+python main.py --config configs/exp043.yaml --mode eval
+python scripts/evaluate_brats2023.py --checkpoint outputs/exp041/best_model.pth --config configs/exp041.yaml --dataset_root "path/to/BraTS2023_GLI"
+```
 
-## 🔬 3. Mô Hình Đổi Mới Cấu Trúc Trộn Chuỗi Ảnh: `Exp036`
+Checkpoint Exp041 đạt Mean Dice 86,68% và Mean HD95 10,54 mm trên 1.251 ca BraTS 2023 GLI có nhãn khi đánh giá trực tiếp. Tính độc lập ở cấp bệnh nhân giữa hai tập còn cần xác nhận.
 
-> **Minh chứng lý thuyết về Disentangled Multi-Modal Fusion + Hierarchy Consistency.**
-
-- **Kiến trúc**: `DisentangledFusionRegionHeadsUNet2D`
-- **Nguyên lý**: Tách biệt đặc trưng riêng biệt (*Private Features*) của 4 modality (FLAIR, T1, T1ce, T2) và đặc trưng tương đồng (*Shared Features*), sau đó mới chuyển sang 3 Region Heads có Hierarchy Loss.
-- **Kết quả**:
-  - **Mean Dice**: **85.25%**
-  - **Mean HD95**: **8.06 mm** *(Rất cân bằng giữa cả Dice và HD95)*
-
----
-
-## 🐍 4. Mô Hình Tiên Phong Ứng Dụng State Space Models (Mamba): `Exp052` / `Exp053`
-
-> **Đóng góp học thuật về ứng dụng State Space Model (Mamba) trích xuất không gian 2.5D.**
-
-- **Kiến trúc**: `Lightweight 2.5D Mamba Residual Adapter + ResNet34 Trunk`
-- **Nguyên lý**: Nhận 5 lát cắt liên tiếp ($z-2, z-1, z, z+1, z+2$). Mamba quét 4 hướng đa chiều để học liên kết không gian và độ sâu, sau đó cộng phần bù $\Delta$ vào lát trung tâm trước khi đưa vào ResNet.
-- **Kết quả**:
-  - **Mean Dice**: **84.32%** (`Exp052`) và **84.22%** (`Exp053`).
-  - Chứng minh mô hình State Space Model có thể chạy 2.5D nhẹ nhàng (~24.6M params) mà không bị nghẽn bộ nhớ GPU.
-
----
-
-## 🌐 5. Đánh Giá Khả Năng Tổng Quát Hóa Ngoài (External Generalization on BraTS 2023)
-
-Khi đem checkpoint **`Exp043`** (chỉ huấn luyện trên BraTS 2020) sang kiểm thử trực tiếp trên bộ dữ liệu **BraTS 2023 GLI** (không fine-tune):
-- **Mean Dice**: **86.68%** 🚀 *(WT: 90.17%, TC: 87.25%, ET: 82.61%)*
-- **Mean HD95**: **10.54 mm**
-- **Kết luận**: Khung mô hình có tính tổng quát hóa cực kỳ vững chắc, hoạt động xuất sắc trên cả dữ liệu thế hệ mới.
-
----
-
-## 📊 Bảng Đối Chiếu Quyết Định Lựa Chọn Mô Hình
-
-| Mục tiêu sử dụng | Mô hình khuyến nghị | Lệnh chạy tương ứng |
-| :--- | :--- | :--- |
-| **Báo cáo kết quả chính trong đồ án / Slide** | **`Exp043`** | `python main.py --config configs/exp043.yaml --mode eval` |
-| **Minh họa đường biên khối u sắc nét nhất** | **`Exp045`** | `python main.py --config configs/exp045.yaml --mode eval` |
-| **Phân tích cơ chế Disentangled Fusion** | **`Exp036`** | `python main.py --config configs/exp036.yaml --mode eval` |
-| **Phân tích đóng góp công nghệ mới (Mamba 2.5D)** | **`Exp052` / `Exp053`** | `python main.py --config configs/exp052.yaml --mode eval` |
-| **Chứng minh khả năng tổng quát hóa** | **`Exp043` trên BraTS 2023**| `python evaluate_brats2023.py --config configs/exp043.yaml --checkpoint outputs/exp043/best_model.pth` |
+Xem [bảng đối chứng](ABLATION_SUMMARY.md) và [phân tích kết quả](comprehensive_report.md).

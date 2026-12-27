@@ -1,74 +1,43 @@
 # ============================================================
-# Exp032 — Giai đoạn M: Kết hợp shared/private + Attention
-# Mô hình nền tảng: Chọn checkpoint theo đánh giá 3D của Exp031
-# Thay đổi: Thêm các kết nối tắt decoder lọc qua cổng chú ý trên nền kết hợp Exp021
-# Mục tiêu: Giảm nhiễu và nhầm lẫn giữa các phân vùng u phụ
+# Exp032 — Chuẩn hóa CLAHE trên T1ce
+# Mô hình nền tảng: Exp004
+# Thay đổi: zscore_clip -> zscore_clip + CLAHE chỉ trên xung T1ce
+# Mục tiêu: Tăng cường tương phản cục bộ để làm nổi bật vùng ET
 # ============================================================
 
 exp_name: "exp032"
-description: "Nhóm M Exp032 — Disentangled Fusion Attention U-Net with 3D validation checkpoint"
+description: "Nhóm B2 Exp032 — Z-score clip + CLAHE T1ce-only screening with UNet32"
 
 data:
   root_dir: "KAGGLE_PATH"
   split_type: "stratified"
   slice_range: [0, 155]
-  normalization: "zscore_clip"
-  augmentation: true
+  normalization: "zscore_clip_clahe"
+  clahe:
+    modalities: ["t1ce"]
+    clip_percentiles: [0.5, 99.5]
+    clip_limit: 0.01
+    kernel_size: 32
+    nbins: 256
+    min_brain_pixels: 100
+  augmentation: false
   sampling: "fixed"
   cache_volumes: true
   context_slices: 0
   min_tumor_pixels: 100
 
 model:
-  name: "DisentangledFusionAttentionUNet2D"
-  architecture: "disentangled_fusion_attention_unet2d"
+  name: "UNet2D"
   in_channels: 4
-  num_classes: 3
-  init_features: 64
-  return_features: false
+  out_channels: 3
+  init_features: 32
 
 training:
   epochs: 30
   batch_size: 16
   lr: 0.0001
-  loss: "dice_bce"
-  loss_params:
-    dice_weight: 0.5
-  optimizer: "adamw"
+  loss: "dice"
+  optimizer: "adam"
   num_workers: 0
   pin_memory: true
   monitor_metric: "mean_val_dice"
-
-validation_3d:
-  enabled: true
-  interval_epochs: 5
-  monitor: "mean_dice"
-  include_hd95: false
-  batch_size: 16
-  thresholds:
-    WT: 0.5
-    TC: 0.5
-    ET: 0.5
-  tta:
-    enabled: false
-  postprocess:
-    enabled: false
-    enforce_hierarchy: true
-  et_rescue:
-    enabled: false
-
-evaluation:
-  checkpoint_path: "outputs/exp032/best_model_3d.pth"
-  split: "test"
-  batch_size: 16
-  thresholds:
-    WT: 0.5
-    TC: 0.5
-    ET: 0.5
-  tta:
-    enabled: false
-  postprocess:
-    enabled: false
-    enforce_hierarchy: true
-  et_rescue:
-    enabled: false

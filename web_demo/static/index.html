@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a22">
+  <title>BraTS Viewer · Demo phân đoạn MRI</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/viewer.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i></span><strong>BraTS<span> Viewer</span></strong></div>
+    <div class="model-tag"><span></span> <b>Exp041</b><span class="model-name">ResNet34 U-Net phân cấp</span></div>
+  </header>
+  <main>
+    <div class="intro">
+      <div class="intro-label"><span></span>BraTS 2020</div>
+      <h1>Phân đoạn u não trên MRI</h1>
+      <p>Chọn ca và đối chiếu mặt nạ dự đoán với nhãn chuẩn trên cùng lát cắt.</p>
+    </div>
+
+    <div class="workspace">
+      <aside class="controls" aria-label="Điều khiển hiển thị">
+        <section>
+          <label class="section-label" for="case">Ca MRI <span id="case-count"></span></label>
+          <select id="case" disabled><option>Đang tải…</option></select>
+        </section>
+        <section>
+          <h2 class="section-label">Chuỗi MRI hiển thị</h2>
+          <div class="segments modalities" id="modalities" role="group" aria-label="Chuỗi MRI hiển thị">
+            <button type="button" data-mod="flair" aria-pressed="true">FLAIR</button>
+            <button type="button" data-mod="t1" aria-pressed="false">T1</button>
+            <button type="button" data-mod="t1ce" aria-pressed="false">T1ce</button>
+            <button type="button" data-mod="t2" aria-pressed="false">T2</button>
+          </div>
+        </section>
+        <section>
+          <h2 class="section-label">Lớp hiển thị</h2>
+          <div class="segments modes" id="modes" role="group" aria-label="Lớp hiển thị">
+            <button type="button" data-mode="overlay" aria-pressed="true">Lớp phủ</button>
+            <button type="button" data-mode="image" aria-pressed="false">Ảnh gốc</button>
+            <button type="button" data-mode="mask" aria-pressed="false">Mặt nạ</button>
+          </div>
+        </section>
+        <section class="regions">
+          <h2 class="section-label">Vùng phân đoạn</h2>
+          <label class="region wt"><input type="checkbox" checked data-region="0"><span class="swatch"></span><b>WT</b><span>Toàn bộ vùng u</span></label>
+          <label class="region tc"><input type="checkbox" checked data-region="1"><span class="swatch"></span><b>TC</b><span>Lõi u</span></label>
+          <label class="region et"><input type="checkbox" checked data-region="2"><span class="swatch"></span><b>ET</b><span>Vùng bắt thuốc</span></label>
+          <div class="opacity-label"><label for="opacity">Độ đậm lớp phủ</label><output id="opacity-value">55%</output></div>
+          <input type="range" id="opacity" min="10" max="95" value="55">
+        </section>
+        <section class="scores">
+          <h2 class="section-label">Dice theo lát <span>%</span></h2>
+          <dl>
+            <div class="wt"><dt>WT</dt><dd id="dice-WT">—</dd></div>
+            <div class="tc"><dt>TC</dt><dd id="dice-TC">—</dd></div>
+            <div class="et"><dt>ET</dt><dd id="dice-ET">—</dd></div>
+          </dl>
+        </section>
+      </aside>
+
+      <section class="reading" aria-label="Đối chiếu lát cắt">
+        <div class="reading-top">
+          <div><h2>Mặt phẳng ngang</h2><p id="case-caption">Đang tải danh sách ca</p></div>
+          <p id="status" class="status" role="status">Đang kết nối…</p>
+        </div>
+
+        <div class="panels" id="panels" aria-busy="true">
+          <figure class="panel">
+            <figcaption><span class="key prediction"></span>Dự đoán <small>EXP041</small></figcaption>
+            <div class="viewport"><canvas id="prediction" width="240" height="240" role="img" aria-label="Lát MRI với mặt nạ dự đoán"></canvas><span class="cross top-left"></span><span class="cross bottom-right"></span></div>
+          </figure>
+          <figure class="panel">
+            <figcaption><span class="key reference"></span>Nhãn chuẩn <small>BRATS 2020</small></figcaption>
+            <div class="viewport"><canvas id="reference" width="240" height="240" role="img" aria-label="Lát MRI với mặt nạ tham chiếu"></canvas><span class="cross top-left"></span><span class="cross bottom-right"></span></div>
+          </figure>
+        </div>
+
+        <div class="navigator">
+          <div class="slice-heading"><label for="slice">Lát cắt <b id="slice-number">—</b></label><span id="slice-total"></span></div>
+          <div class="slider-row">
+            <button type="button" id="previous" aria-label="Lát trước" title="Lát trước" disabled>‹</button>
+            <input type="range" id="slice" min="0" max="154" value="0" disabled>
+            <button type="button" id="next" aria-label="Lát sau" title="Lát sau" disabled>›</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer>Demo đồ án tốt nghiệp <span>·</span> Nguyễn Đức Phát</footer>
+  </main>
+</body>
+</html>

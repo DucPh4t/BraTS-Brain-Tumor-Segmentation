@@ -1,12 +1,12 @@
 # ============================================================
-# Exp031 — Giai đoạn M: Baseline giao thức mới lưu checkpoint đánh giá 3D
-# Mô hình nền tảng: Kết hợp shared/private Exp021
-# Thay đổi: Giữ file best_model.pth đánh giá theo lát và lưu thêm best_model_3d.pth theo 3D
-# Mục tiêu: Tạo giao thức checkpoint chính xác hơn
+# Exp031 — Giai đoạn M: Kết hợp shared/private + Attention
+# Mô hình nền tảng: Chọn checkpoint theo đánh giá 3D của Exp030
+# Thay đổi: Thêm các kết nối tắt decoder lọc qua cổng chú ý trên nền kết hợp Exp020
+# Mục tiêu: Giảm nhiễu và nhầm lẫn giữa các phân vùng u phụ
 # ============================================================
 
 exp_name: "exp031"
-description: "Nhóm M Exp031 — Exp021 recipe rerun with 3D validation checkpoint selection"
+description: "Nhóm M Exp031 — Disentangled Fusion Attention U-Net with 3D validation checkpoint"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -20,8 +20,8 @@ data:
   min_tumor_pixels: 100
 
 model:
-  name: "DisentangledFusionUNet2D"
-  architecture: "disentangled_fusion_unet2d"
+  name: "DisentangledFusionAttentionUNet2D"
+  architecture: "disentangled_fusion_attention_unet2d"
   in_channels: 4
   num_classes: 3
   init_features: 64

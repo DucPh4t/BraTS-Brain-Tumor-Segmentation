@@ -1,12 +1,13 @@
 # ============================================================
 # Exp013 — Nhóm F: Optimizer & Scheduler
-# Mô hình nền tảng: Exp011
-# Thay đổi: Sử dụng bộ tối ưu AdamW
-# Mục tiêu: Kiểm soát suy giảm trọng số (weight decay)
+# Mô hình nền tảng: Exp011, giữ thiết lập Dice + BCE (dice_weight 0.5)
+#   và đổi optimizer Adam → AdamW (weight decay mặc định 1e-5)
+# Thay đổi: AdamW kết hợp ReduceLROnPlateau
+# Mục tiêu: Hội tụ sâu hơn khi giảm LR
 # ============================================================
 
 exp_name: "exp013"
-description: "Nhóm F Exp013 — AdamW, no scheduler"
+description: "Nhóm F Exp013 — AdamW + ReduceLROnPlateau"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -33,6 +34,7 @@ training:
   loss_params:
     dice_weight: 0.5
   optimizer: "adamw"
+  scheduler: "plateau"
   num_workers: 0
   pin_memory: true
   monitor_metric: "mean_val_dice"

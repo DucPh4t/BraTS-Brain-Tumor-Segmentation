@@ -1,35 +1,35 @@
 # ============================================================
-# Exp027 — Giai đoạn II: Cứu các ca lỗi ET (ET Failure Rescue)
-# Mô hình nền tảng: Dự báo kiểu Exp026, không huấn luyện lại
-# Thay đổi: Tinh chỉnh quy tắc cứu ET an toàn khi dự đoán ET rỗng
-# Mục tiêu: Khắc phục lỗi triệt tiêu nhầm ET trên các ca HGG
+# Exp027 — Giai đoạn III: Kết hợp shared/private 2.5D thực tế
+# Mô hình nền tảng: Công thức Exp020, huấn luyện lại với các lát cắt lân cận
+# Thay đổi: Mỗi phương thái đóng góp 3 lát cắt trục -> 12 kênh đầu vào
+# Mục tiêu: Bổ sung thông tin ngữ cảnh chiều thứ 3
 # ============================================================
 
 exp_name: "exp027"
-description: "Nhóm J Exp027 — Exp021 frozen checkpoint + Exp025 thresholds + ET empty-mask rescue"
+description: "Nhóm K Exp027 — 2.5D Disentangled Fusion with 3-slice context per modality"
 
 data:
   root_dir: "KAGGLE_PATH"
   split_type: "stratified"
   slice_range: [0, 155]
   normalization: "zscore_clip"
-  augmentation: false
+  augmentation: true
   sampling: "fixed"
-  cache_volumes: false
-  context_slices: 0
+  cache_volumes: true
+  context_slices: 3
   min_tumor_pixels: 100
 
 model:
-  name: "DisentangledFusionUNet2D"
-  architecture: "disentangled_fusion_unet2d"
-  in_channels: 4
+  name: "DisentangledFusionUNet2_5D"
+  architecture: "disentangled_fusion_unet2_5d"
+  in_channels: 12
   num_classes: 3
   init_features: 64
   return_features: false
 
 training:
-  epochs: 0
-  batch_size: 16
+  epochs: 30
+  batch_size: 8
   lr: 0.0001
   loss: "dice_bce"
   loss_params:
@@ -40,11 +40,8 @@ training:
   monitor_metric: "mean_val_dice"
 
 evaluation:
-  source_exp: "exp021"
-  checkpoint_path: "outputs/exp021/best_model.pth"
-  thresholds_from_results_path: "outputs/exp025/results.json"
   split: "test"
-  batch_size: 16
+  batch_size: 8
   thresholds:
     WT: 0.5
     TC: 0.5
@@ -56,13 +53,4 @@ evaluation:
     enabled: false
     enforce_hierarchy: true
   et_rescue:
-    enabled: true
-    prob_threshold: 0.45
-    min_voxels: 10
-    restrict_to_tc: true
-    tune:
-      enabled: true
-      split: "val"
-      candidate_thresholds: [0.35, 0.40, 0.45, 0.50]
-      candidate_min_voxels: [5, 10, 20, 50]
-      candidate_restrict_to_tc: [true, false]
+    enabled: false

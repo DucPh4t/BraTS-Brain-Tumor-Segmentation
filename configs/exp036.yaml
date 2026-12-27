@@ -1,12 +1,12 @@
 # ============================================================
-# Exp036 — Hướng 1: Region Heads + Hierarchy Consistency
-# Mô hình nền tảng: Exp035
-# Thay đổi: Thêm hình phạt phân cấp khả vi đảm bảo logic ET <= TC <= WT
-# Mục tiêu: Đảm bảo tính nhất quán về mặt giải phẫu của khối u
+# Exp036 — Hướng 2A: Cổng dự đoán sự hiện diện / không chắc chắn của ET
+# Mô hình nền tảng: Công thức Exp035, huấn luyện từ đầu
+# Thay đổi: Thêm nhánh phụ trợ dự đoán sự hiện diện của ET từ bottleneck làm tiên nghiệm toàn cục
+# Mục tiêu: Giảm thiểu lỗi phân đoạn sai ET trên các ca không chứa ET
 # ============================================================
 
 exp_name: "exp036"
-description: "Nhóm N Exp036 — Exp035 region heads + hierarchy consistency loss"
+description: "Nhóm O Exp036 — Exp035 + ET presence / uncertainty gate"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -20,8 +20,8 @@ data:
   min_tumor_pixels: 100
 
 model:
-  name: "DisentangledFusionRegionHeadsUNet2D"
-  architecture: "disentangled_fusion_region_heads_unet2d"
+  name: "DisentangledFusionRegionHeadsPresenceUNet2D"
+  architecture: "disentangled_fusion_region_heads_presence_unet2d"
   in_channels: 4
   num_classes: 3
   init_features: 64
@@ -35,6 +35,9 @@ training:
   loss_params:
     dice_weight: 0.5
     hierarchy_weight: 0.1
+  et_presence:
+    enabled: true
+    weight: 0.1
   optimizer: "adamw"
   num_workers: 0
   pin_memory: true

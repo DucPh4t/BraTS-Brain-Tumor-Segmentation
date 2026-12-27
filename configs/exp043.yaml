@@ -1,12 +1,12 @@
 # ============================================================
-# Exp043 — Backbone ResNet34 + Nhánh dự đoán vùng u + Ràng buộc phân cấp
-# Mô hình nền tảng: ResNet34 U-Net ở Exp042
-# Thay đổi: Nhánh WT/TC/ET độc lập và hàm mất mát phân cấp
-# Mục tiêu: Tích hợp cơ chế cải tiến từ Exp036 lên backbone ResNet34
+# Exp043 — Exp041 + BCE gán trọng số kênh nhẹ
+# Mô hình nền tảng: Exp041 ResNet34 + Nhánh vùng u + Ràng buộc phân cấp
+# Thay đổi: Giữ nguyên Dice, gán trọng số các kênh BCE WT/TC/ET tương ứng là 1.0/1.2/1.5
+# Mục tiêu: Điều chỉnh phân phối độ tương quan của hàm mất mát cho các vùng u nhỏ
 # ============================================================
 
 exp_name: "exp043"
-description: "Nhóm Q Exp043 — ResNet34 backbone + region heads + hierarchy consistency"
+description: "Nhóm S Exp043 — Exp041 + mild channel-weighted BCE for TC/ET"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -31,9 +31,10 @@ training:
   epochs: 30
   batch_size: 16
   lr: 0.0001
-  loss: "dice_bce"
+  loss: "weighted_dice_bce"
   loss_params:
     dice_weight: 0.5
+    bce_channel_weights: [1.0, 1.2, 1.5]
     hierarchy_weight: 0.1
   optimizer: "adamw"
   num_workers: 0

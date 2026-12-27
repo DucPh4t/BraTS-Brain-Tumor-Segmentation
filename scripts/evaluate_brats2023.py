@@ -36,7 +36,7 @@ class BraTS2023Evaluator(Evaluator):
         # Thay đổi thư mục output để tránh đè kết quả của tập 2020
         self.out_dir = os.path.join("outputs", f"{self.exp_name}_eval_brats2023")
         os.makedirs(self.out_dir, exist_ok=True)
-        # Đảm bảo best_model_path vẫn lấy từ thư mục gốc exp043
+        # Đảm bảo best_model_path vẫn lấy từ thư mục gốc exp041
         self.best_model_path = self.eval_cfg.get(
             "checkpoint_path",
             os.path.join("outputs", self.exp_name, "best_model.pth"),

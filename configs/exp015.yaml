@@ -1,12 +1,13 @@
 # ============================================================
 # Exp015 — Nhóm F: Optimizer & Scheduler
-# Mô hình nền tảng: Exp013
-# Thay đổi: AdamW kết hợp CosineAnnealingLR
-# Mục tiêu: Suy giảm LR mượt mà theo cosine
+# Mô hình nền tảng: Exp011, giữ thiết lập Dice + BCE (dice_weight 0.5)
+#   và đổi optimizer Adam → AdamW (weight decay mặc định 1e-5)
+# Thay đổi: AdamW kết hợp Polynomial Decay (power=0.9)
+# Mục tiêu: Tối ưu hóa tốc độ học theo đa thức
 # ============================================================
 
 exp_name: "exp015"
-description: "Nhóm F Exp015 — AdamW + CosineAnnealingLR"
+description: "Nhóm F Exp015 — AdamW + Polynomial Decay (power=0.9)"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -33,7 +34,8 @@ training:
   loss_params:
     dice_weight: 0.5
   optimizer: "adamw"
-  scheduler: "cosine"
+  scheduler: "polynomial"
+  scheduler_power: 0.9
   num_workers: 0
   pin_memory: true
   monitor_metric: "mean_val_dice"

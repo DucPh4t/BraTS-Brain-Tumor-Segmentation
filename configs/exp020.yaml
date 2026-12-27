@@ -1,12 +1,12 @@
 # ============================================================
-# Exp020 — Học tương phản gọn nhẹ (Contrastive-aware Learning Lite)
-# Mô hình nền tảng: Exp019
-# Thay đổi: Thêm hàm mất mát tương phản phụ trợ trên các đặc trưng nhánh mã hóa
-# Mục tiêu: Đồng bộ hóa thông tin giữa các cặp xung tích cực FLAIR-T2 và T1-T1ce
+# Exp020 — Kết hợp shared/private gọn nhẹ (Disentangled Fusion Lite)
+# Mô hình nền tảng: Exp018
+# Thay đổi: Thêm các nhánh chung/riêng (shared/private) kết hợp lọc qua cổng (gated fusion)
+# Mục tiêu: Thử nghiệm cơ chế kết hợp kiểu DFuse-Net trong cấu hình 2D
 # ============================================================
 
 exp_name: "exp020"
-description: "Nhóm H Exp020 — Exp019 + contrastive-aware learning on modality features"
+description: "Nhóm H Exp020 — Disentangled Fusion Lite with shared/private modality branches"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -20,12 +20,12 @@ data:
   min_tumor_pixels: 100
 
 model:
-  name: "MultiModalStemUNet2D"
-  architecture: "multimodal_stem_unet2d"
+  name: "DisentangledFusionUNet2D"
+  architecture: "disentangled_fusion_unet2d"
   in_channels: 4
   num_classes: 3
   init_features: 64
-  return_features: true
+  return_features: false
 
 training:
   epochs: 30
@@ -34,10 +34,6 @@ training:
   loss: "dice_bce"
   loss_params:
     dice_weight: 0.5
-  contrastive:
-    enabled: true
-    weight: 0.1
-    temperature: 0.07
   optimizer: "adamw"
   num_workers: 0
   pin_memory: true

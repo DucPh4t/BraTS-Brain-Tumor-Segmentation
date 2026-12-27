@@ -1,41 +1,43 @@
 # Multi-Modal Brain Tumor Segmentation on BraTS 2020
 
-> A 53-experiment study for multi-modal MRI brain tumor segmentation, trained on BraTS 2020 and externally evaluated on BraTS 2023 GLI.
+> A multi-modal MRI brain tumor segmentation study on BraTS 2020. ResNet34 U-Net with regional heads and hierarchy loss is the selected model.
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10%2B-blue.svg" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c.svg" alt="PyTorch 2.0+">
   <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT">
   <img src="https://img.shields.io/badge/Dataset-BraTS%202020%20%7C%202023-green.svg" alt="BraTS Dataset">
-  <img src="https://img.shields.io/badge/Backbone-UNet%20%7C%20ResNet34%20%7C%20Mamba-purple.svg" alt="Backbones">
+  <img src="https://img.shields.io/badge/Model-ResNet34%20U--Net-purple.svg" alt="Selected model">
 </p>
 
 ## Overview
 
 This repository contains the code and experiment configurations for a graduation thesis on automatic brain tumor segmentation from multi-modal MRI. The project studies 2D and 2.5D segmentation pipelines using FLAIR, T1, T1ce, and T2 MRI modalities.
 
-The main training benchmark is BraTS 2020. The best trained model is then evaluated directly on BraTS 2023 GLI to test external generalization without fine-tuning.
+Models are trained on BraTS 2020. The selected `exp041` checkpoint is also evaluated on BraTS 2023 GLI without fine-tuning.
 
-**Thesis topic:** Phân đoạn khối u não đa phương thái trên ảnh cộng hưởng từ MRI sử dụng mô hình kết hợp Mamba và ràng buộc phân cấp giải phẫu.
+**Thesis topic:** Xây dựng mô hình học sâu phân đoạn khối u não trên ảnh cộng hưởng từ sử dụng bộ dữ liệu BraTS 2020.
 
 ## Key Contributions
 
-- **53 reproducible YAML configurations:** experiments are organized from `configs/exp001.yaml` to `configs/exp053.yaml`.
-- **Progressive model design:** baseline U-Net, Attention U-Net, multi-modal fusion, region-specific heads, ResNet34 encoder, and 2.5D Mamba adapters.
-- **Region-hierarchy consistency:** the model can enforce the anatomical relation `ET <= TC <= WT` through a differentiable hierarchy loss.
-- **External validation:** the strongest BraTS 2020 checkpoint is evaluated on 1,251 BraTS 2023 GLI cases.
+- **Selected model.** `Exp041` uses a ResNet34 U-Net with three WT, TC and ET heads and a hierarchy loss. It reached 85.51% mean 3D Dice on the 39-case BraTS 2020 test split.
+- **Weighted BCE comparison.** `Exp043` evaluates regional BCE weights and shows a trade-off between Dice and HD95.
+- **Experiment record.** The repository contains 43 YAML configurations (Exp001–Exp043). Recorded evaluation results are available for all 43 configurations.
+- **Direct evaluation on BraTS 2023 GLI.** The selected checkpoint was evaluated on 1,251 cases without fine-tuning. Patient overlap between the datasets has not been verified.
+
+See the [configuration guide](docs/best_configurations.md), [ablation results](docs/ABLATION_SUMMARY.md) and [evaluation report](docs/comprehensive_report.md).
 
 ## Table of Contents
 
 - [Quickstart](#quickstart)
-- [Hardware and OS Setup](#hardware-and-os-setup)
 - [Dataset Setup](#dataset-setup)
+- [Hardware and OS Setup](#hardware-and-os-setup)
 - [Project Structure](#project-structure)
 - [Terminology and Metrics](#terminology-and-metrics)
-- [Experiment Roadmap](#experiment-roadmap)
-- [Model Design](#model-design)
 - [Results](#results)
 - [Known Failure Cases](#known-failure-cases)
+- [Experiment Roadmap](#experiment-roadmap)
+- [Model Design](#model-design)
 - [Usage](#usage)
 - [Scripts](#scripts)
 - [Reproducibility Notes](#reproducibility-notes)
@@ -47,69 +49,16 @@ The main training benchmark is BraTS 2020. The best trained model is then evalua
 ```bash
 git clone https://github.com/DucPh4t/BraTS-Brain-Tumor-Segmentation.git
 cd BraTS-Brain-Tumor-Segmentation
-
-python3 -m venv venv
-source venv/bin/activate
-
-pip install --upgrade pip
-pip install -r requirements.txt
-
-# Edit data.root_dir in the selected YAML config before training.
-python main.py --config configs/exp043.yaml --mode train
-
-# Run evaluation after a checkpoint has been created.
-python main.py --config configs/exp043.yaml --mode eval
 ```
 
-For Windows PowerShell:
-
-```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-For Mamba-based experiments (`exp052`, `exp053`) on NVIDIA CUDA environments such as Linux, Kaggle, or Colab:
+Install dependencies using the [steps for your OS](#hardware-and-os-setup), then set `data.root_dir` in `configs/exp041.yaml` to your [BraTS 2020 dataset folder](#dataset-setup).
 
 ```bash
-pip install -r requirements-mamba.txt --no-build-isolation
+python main.py --config configs/exp041.yaml --mode train
+python main.py --config configs/exp041.yaml --mode eval
 ```
 
-## Hardware and OS Setup
-
-| Environment | Recommended setup | Notes |
-| :--- | :--- | :--- |
-| Windows + NVIDIA GPU | Python 3.10+, CUDA-compatible PyTorch, `pip install -r requirements.txt` | Recommended for full training and Mamba experiments. |
-| macOS Apple Silicon | Python 3.10+, PyTorch with MPS, `pip install -r requirements.txt` | Good for development and lighter 2D experiments. Mamba CUDA kernels are not expected to run on MPS. |
-| Kaggle / Colab GPU | NVIDIA GPU runtime, dataset mounted under `/kaggle/input` or `/content` | Use `--stop_epoch` and `--resume_path` to survive session limits. |
-
-macOS / Linux:
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-Windows PowerShell:
-
-```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-Windows Command Prompt:
-
-```cmd
-python -m venv venv
-venv\Scripts\activate.bat
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+Evaluation uses `outputs/exp041/best_model.pth` created during training. Model weights are not included in the repository. For session-limited training, see [Usage](#usage).
 
 ## Dataset Setup
 
@@ -120,6 +69,7 @@ Expected layout:
 ```text
 data/
   BraTS2020/
+    name_mapping.csv
     BraTS20_Training_001/
       BraTS20_Training_001_flair.nii.gz
       BraTS20_Training_001_t1.nii.gz
@@ -137,28 +87,75 @@ data/
     ...
 ```
 
-In Kaggle, either edit `data.root_dir` in the YAML config or replace the `KAGGLE_PATH` placeholder with the mounted dataset path, for example:
+Keep the original `name_mapping.csv` next to the case folders to reproduce the HGG/LGG stratified split used by `exp041`. The loader falls back to groups derived from sorted subject IDs when no mapping is available.
+
+On Kaggle, replace the `KAGGLE_PATH` placeholder in `data.root_dir` with the mounted folder that directly contains the case folders, for example:
 
 ```yaml
 data:
   root_dir: "/kaggle/input/brats2020-training-data/MICCAI_BraTS2020_TrainingData"
 ```
 
+## Hardware and OS Setup
+
+Use Python 3.10 or newer. Install a CUDA-enabled PyTorch build for NVIDIA GPU training. On Apple Silicon, the pipeline uses MPS when available; start with a lighter 2D experiment if memory is limited.
+
+macOS / Linux:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Windows PowerShell:
+
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Windows Command Prompt:
+
+```cmd
+python -m venv venv
+venv\Scripts\activate.bat
+python -m pip install -r requirements.txt
+```
+
+On Kaggle or Colab, enable an NVIDIA GPU runtime, keep its CUDA-enabled PyTorch, and run `python -m pip install -r requirements.txt` from the repository root. In a notebook, use `!` for shell commands and `%cd` to change the working directory across cells.
+
+## Local MRI viewer
+
+The demo uses the existing **Exp041** checkpoint. Select a BraTS 2020 test case and an axial slice to compare the predicted and reference WT, TC, and ET masks. You can switch modalities, toggle regions, and adjust the overlay opacity. The Dice values in the viewer apply to the selected slice.
+
+Install the project dependencies, place the checkpoint at `outputs/exp041/best_model.pth`, and start the viewer from the repository root:
+
+```bash
+python -m web_demo.app
+```
+
+Open [BraTS Viewer](http://127.0.0.1:8876). If the BraTS 2020 data is in another folder, pass `--dataset-root` with the directory containing the `BraTS20_Training_*` case folders. Use `--device cpu` to select CPU inference and `--port` to change the local port.
+
+![BraTS Viewer showing prediction and reference masks on the same MRI slice](outputs/figures/brats_viewer_exp041.png)
+
 ## Project Structure
 
 ```text
 .
-├── configs/                  # 53 experiment YAML files
+├── configs/                  # 45 experiment YAML files
+├── docs/                     # Configuration guide, ablation results, evaluation report
 ├── main.py                   # Train/eval entry point
 ├── scripts/                  # Evaluation, plotting, visualization, and audit tools
+├── web_demo/                 # Local MRI slice and segmentation viewer
 ├── src/
 │   ├── data/                 # BraTS dataset loaders and preprocessing
 │   ├── engine/               # Training and evaluation loops
-│   ├── models/               # U-Net, Attention U-Net, ResNet U-Net, Mamba U-Net
+│   ├── models/               # U-Net, Attention U-Net, ResNet34 U-Net
 │   └── utils/                # Metrics, losses, post-processing, provenance
-├── outputs/                  # Local training outputs, checkpoints, and figures
+├── outputs/                  # Local run outputs and selected repository figures
 ├── requirements.txt
-├── requirements-mamba.txt
 └── LICENSE
 ```
 
@@ -184,40 +181,100 @@ $$
 
 Hausdorff Distance 95th Percentile (HD95) measures boundary error in millimeters using the 95th percentile of surface distances.
 
+For a region where both masks are empty, the evaluator reports Dice `1` and HD95 `0`. When exactly one mask is empty, Dice is `0` and HD95 is set to the physical diagonal of the volume.
+
+## Results
+
+### BraTS 2020 evaluation
+
+| Model or configuration | Config | WT Dice | TC Dice | ET Dice | Mean Dice | Mean HD95 |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: |
+| U-Net 2D, sequential split | `Exp001` | 85.46% | 80.39% | 78.47% | 81.44% | 11.51 mm |
+| Attention U-Net | `Exp017` | 90.47% | 84.40% | 77.33% | 84.07% | 9.07 mm |
+| Shared/private fusion | `Exp020` | 91.00% | 85.62% | 78.21% | 84.94% | 11.23 mm |
+| Shared/private fusion with regional heads and hierarchy loss | `Exp035` | 90.98% | 85.92% | 78.84% | 85.25% | 8.06 mm |
+| **ResNet34 U-Net with hierarchy loss** | **`Exp041`** | 90.81% | 86.42% | 79.29% | **85.51%** | 10.84 mm |
+| ResNet34 U-Net with weighted BCE | `Exp043` | 90.48% | 85.98% | 78.41% | 84.96% | **7.42 mm** |
+
+`Exp001` uses a different test set from the 39-case stratified split used by the other rows. `Exp041` had the highest mean Dice among the reported independent training runs.
+
+`Exp043` is the primary comparison for `Exp041`. Mean Dice fell by 0.55 percentage points and mean HD95 fell by 3.42 mm. Case 307 accounts for most of the HD95 difference. Its ET mask received a penalty of 373.13 mm for `Exp041`, compared with 30.80 mm for `Exp043`. Neither prediction overlapped the reference ET.
+
+### Cross-dataset evaluation on BraTS 2023 GLI
+
+The `exp041` checkpoint was trained on BraTS 2020 and evaluated on 1,251 BraTS 2023 GLI cases without fine-tuning. The recorded run does not document a subject-overlap audit, so these scores do not establish performance on an independent set of patients.
+
+| Evaluation set | WT Dice | TC Dice | ET Dice | Mean Dice | WT HD95 | TC HD95 | ET HD95 | Mean HD95 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| BraTS 2020 test split (39 cases) | 0.9081 | 0.8642 | 0.7929 | 0.8551 | 6.20 mm | 4.49 mm | 21.84 mm | 10.84 mm |
+| BraTS 2023 GLI (1,251 cases) | 0.9017 | 0.8725 | 0.8261 | 0.8668 | 10.00 mm | 9.15 mm | 12.47 mm | 10.54 mm |
+
+Both runs used a 0.5 threshold for WT, TC, and ET, with test-time augmentation (TTA), optional post-processing, and ET rescue disabled. Metrics are computed on reconstructed 3D volumes, not averaged across slices.
+
+### Visualizations
+
+<p align="center">
+  <img src="outputs/figures/sampling_training_curves.png" width="48%" alt="Sampling training curves" />
+</p>
+
+**Exp022: axial predictions across 155 slices.** The Dice values shown on each frame are per-slice scores, not volumetric scores for the case.
+
+<p align="center">
+  <strong>BraTS20_Training_189</strong><br>
+  <img src="outputs/figures/best_cases_gifs/BraTS20_Training_189_155slices.gif" width="90%" alt="Exp022 axial predictions across 155 slices for BraTS20 Training 189" />
+</p>
+
+<p align="center">
+  <strong>BraTS20_Training_347</strong><br>
+  <img src="outputs/figures/best_cases_gifs/BraTS20_Training_347_155slices.gif" width="90%" alt="Exp022 axial predictions across 155 slices for BraTS20 Training 347" />
+</p>
+
+## Known Failure Cases
+
+Two recurring ET errors are missed very small regions and false positives in cases with no enhancing tumor:
+
+| Case | Observation | Current behavior |
+| :--- | :--- | :--- |
+| `BraTS20_Training_307` | Ground-truth ET contains 32 voxels. | Several models segment WT and TC reasonably well but fail to overlap the true ET region, giving ET Dice `0.0`. |
+| `BraTS20_Training_279` | Ground truth contains no ET. | Even a small false-positive ET prediction incurs the full-volume diagonal penalty for ET HD95. |
+
+<p align="center">
+  <img src="outputs/figures/exp017/bad_cases/BraTS20_Training_307/overlay.png" width="90%" alt="Exp017 failure case BraTS20 Training 307: tiny ET missed by prediction" />
+</p>
+
+**Exp017 example:** `BraTS20_Training_307` has ET Dice `0.0` despite substantially better WT and TC overlap.
+
 ## Experiment Roadmap
 
 ```mermaid
 flowchart TD
-    P1["Phase 1: Baselines and Sampling<br/>(Exp001-Exp008)"] --> P2["Phase 2: Loss, Optimization, Attention<br/>(Exp009-Exp018)"]
-    P2 --> P3["Phase 3: Multi-Modal Stems and Fusion<br/>(Exp019-Exp034)"]
-    P3 --> P4["Phase 4: Region Heads and Hierarchy Loss<br/>(Exp035-Exp041)"]
-    P4 --> P5["Phase 5: ResNet34 and Loss Calibration<br/>(Exp042-Exp051)"]
-    P5 --> P6["Phase 6: 2.5D Mamba Adapters<br/>(Exp052-Exp053)"]
-    P6 --> P7["External Evaluation on BraTS 2023 GLI"]
+    P1["Phase 1: Baselines and Sampling<br/>(Exp001-Exp008)"] --> P2["Phase 2: Loss, Optimization, Attention<br/>(Exp009-Exp017)"]
+    P2 --> P3["Phase 3: Multi-Modal Stems and Fusion<br/>(Exp018-Exp033)"]
+    P3 --> P4["Phase 4: Region Heads and Hierarchy Loss<br/>(Exp034-Exp039)"]
+    P4 --> P5["Phase 5: ResNet34 and Loss Calibration<br/>(Exp040-Exp043)"]
+    P5 --> P6["Exp041 Evaluation on BraTS 2023 GLI"]
 ```
 
 | Phase | Experiments | Main idea | Representative result |
 | :--- | :--- | :--- | :--- |
 | Baselines and sampling | `exp001`-`exp008` | 2D U-Net, normalization, fixed/weighted/oversampled slices | `exp004` reached 84.17% mean Dice |
-| Loss and attention | `exp009`-`exp018` | Dice+BCE, AdamW, Attention U-Net | `exp018` reached 84.07% mean Dice |
-| Multi-modal fusion | `exp019`-`exp034` | Modality-specific stems and shared/private fusion | `exp023` reached 85.15% mean Dice with TTA |
-| Region hierarchy | `exp035`-`exp041` | WT/TC/ET heads and hierarchy consistency | `exp036` reached 85.25% mean Dice |
-| ResNet34 trunk | `exp042`-`exp051` | ResNet34 encoder, hierarchy heads, calibration, cleanup | `exp043` reached 85.51% mean Dice |
-| Mamba adapters | `exp052`-`exp053` | 2.5D context modeling with Mamba at/near the bottleneck | `exp052` reached 84.32% mean Dice |
+| Loss and attention | `exp009`-`exp017` | Dice+BCE loss (`exp011`), then the same setup with AdamW plus LR schedulers, Attention U-Net | `exp017` reached 84.07% mean Dice |
+| Multi-modal fusion | `exp018`-`exp033` | Modality-specific stems and shared/private fusion | `exp022` reached 85.15% mean Dice with TTA |
+| Region hierarchy | `exp034`-`exp039` | WT/TC/ET heads and hierarchy consistency | `exp035` reached 85.25% mean Dice |
+| ResNet34 trunk | `exp040`-`exp043` | ResNet34 encoder, hierarchy heads and BCE weighting | `exp041` reached 85.51% mean Dice |
 
 ## Model Design
 
-The strongest conventional model in this study is `exp043`, a ResNet34 region-heads U-Net with hierarchy consistency. The more exploratory branch is `exp052`/`exp053`, which adds a lightweight 2.5D Mamba adapter to model context across adjacent axial slices.
+`Exp041` encodes the four MRI modalities from one axial slice with ResNet34. The U-Net decoder feeds regional heads for WT, TC and ET. `Exp043` uses the same architecture with BCE weights of 1.0, 1.2 and 1.5 for WT, TC and ET.
 
 ```mermaid
 graph TD
-    IN["Multi-modal MRI input<br/>FLAIR, T1, T1ce, T2"] --> STEM["Modality/context encoder"]
-    STEM --> ENC["Shared encoder<br/>U-Net or ResNet34"]
+    IN["Four MRI channels from one axial slice<br/>FLAIR, T1, T1ce, T2"] --> ENC["ResNet34 encoder"]
     ENC --> DEC["Decoder with skip connections"]
     DEC --> WT["WT head"]
     DEC --> TC["TC head"]
     DEC --> ET["ET head"]
-    WT --> HIER["Hierarchy constraint<br/>ET <= TC <= WT"]
+    WT --> HIER["Hierarchy loss<br/>Penalize ET > TC or TC > WT"]
     TC --> HIER
     ET --> HIER
 ```
@@ -242,106 +299,43 @@ w_{\text{bce}}\mathcal{L}_{\text{BCE}} +
 w_{\text{hier}}\mathcal{L}_{\text{hier}}
 $$
 
-## Results
-
-### BraTS 2020 evaluation
-
-| Model Architecture | Config | WT Dice | TC Dice | ET Dice | Mean Dice |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Baseline 2D U-Net | `exp001` | 0.8546 | 0.8039 | 0.7847 | 0.8144 |
-| Attention U-Net 2D | `exp018` | 0.9047 | 0.8440 | 0.7733 | 0.8407 |
-| Disentangled 2D Fusion | `exp021` | 0.9100 | 0.8562 | 0.7821 | 0.8494 |
-| Region Heads + Hierarchy Consistency | `exp036` | 0.9098 | 0.8592 | 0.7884 | 0.8525 |
-| ResNet34 Region-Heads U-Net | `exp043` | **0.9081** | **0.8642** | **0.7929** | **0.8551** |
-| Hybrid 2.5D Mamba Residual Adapter | `exp052` | 0.9017 | 0.8514 | 0.7766 | 0.8432 |
-
-### External evaluation on BraTS 2023 GLI
-
-The `exp043` checkpoint was trained on BraTS 2020 and evaluated directly on 1,251 BraTS 2023 GLI cases without fine-tuning.
-
-| Dataset / Benchmark | WT Dice | TC Dice | ET Dice | Mean Dice | WT HD95 | TC HD95 | ET HD95 | Mean HD95 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| BraTS 2020 configured test split | 0.9081 | 0.8642 | 0.7929 | 0.8551 | 6.20 mm | 4.49 mm | 21.84 mm | 10.84 mm |
-| BraTS 2023 GLI zero-shot | **0.9017** | **0.8725** | **0.8261** | **0.8668** | **10.00 mm** | **9.15 mm** | **12.47 mm** | **10.54 mm** |
-| Delta | -0.0064 | +0.0083 | +0.0332 | +0.0117 | +3.80 mm | +4.66 mm | -9.37 mm | -0.30 mm |
-
-These numbers should be interpreted with the exact preprocessing, checkpoint, thresholding, and post-processing settings used by the corresponding config and evaluation script.
-
-### Visualizations
-
-<p align="center">
-  <img src="outputs/figures/sampling_training_curves.png" width="48%" alt="Sampling training curves" />
-  <img src="outputs/figures/milestones_training_curves.png" width="48%" alt="Milestone training curves" />
-</p>
-
-Example 155-slice prediction demos:
-
-<p align="center">
-  <strong>BraTS20_Training_189</strong><br>
-  <img src="outputs/figures/best_cases_gifs/BraTS20_Training_189_155slices.gif" width="90%" alt="3D prediction demo for BraTS20 Training 189" />
-</p>
-
-<p align="center">
-  <strong>BraTS20_Training_347</strong><br>
-  <img src="outputs/figures/best_cases_gifs/BraTS20_Training_347_155slices.gif" width="90%" alt="3D prediction demo for BraTS20 Training 347" />
-</p>
-
-## Known Failure Cases
-
-The project explicitly keeps difficult cases in the analysis instead of hiding them from the report. One important limitation is very small ET detection:
-
-| Case | Observation | Current behavior |
-| :--- | :--- | :--- |
-| `BraTS20_Training_307` | ET is extremely small, only about 32 voxels in the ground truth. | Several models preserve WT/TC reasonably well but miss ET, producing ET Dice `0.0`. This is a documented tiny-lesion failure mode. |
-| `BraTS20_Training_279` | Ground truth contains no ET. | Small false-positive ET regions can produce very large ET-HD95, so connected-component cleanup and thresholding must be reported carefully. |
-
-<p align="center">
-  <img src="outputs/figures/exp018/bad_cases/BraTS20_Training_307/overlay.png" width="90%" alt="Failure case BraTS20 Training 307: tiny ET missed by prediction" />
-</p>
-
 ## Usage
 
-### Train a model
+### Pause and resume training
+
+Use `--stop_epoch` to stop at a planned epoch boundary. The trainer saves `last_checkpoint.pth` at the end of each epoch.
 
 ```bash
-python main.py --config configs/exp043.yaml --mode train
+python main.py --config configs/exp041.yaml --mode train --stop_epoch 10
 ```
 
-On Kaggle, use `--stop_epoch` to save before a session timeout, then resume from the last checkpoint in a later session:
+For a new Kaggle session, export `outputs/exp041/` from the current session to persistent storage before it ends. Keep `last_checkpoint.pth`, `best_model.pth`, and their metadata together. In the next session, attach those files as input and replace the example path below with the actual mounted path. For a local run, use `outputs/exp041/last_checkpoint.pth` instead.
 
 ```bash
-python main.py --config configs/exp043.yaml --mode train --stop_epoch 10
-python main.py --config configs/exp043.yaml --mode train --resume_path outputs/exp043/last_checkpoint.pth
+python main.py --config configs/exp041.yaml --mode train --resume_path "/kaggle/input/brats-checkpoints/exp041/last_checkpoint.pth"
 ```
 
-### Resume training
-
-```bash
-python main.py --config configs/exp043.yaml --mode train --resume_path outputs/exp043/last_checkpoint.pth
-```
-
-### Evaluate on the configured BraTS 2020 split
-
-```bash
-python main.py --config configs/exp043.yaml --mode eval
-```
+Verify that the resume file exists before running: a missing path starts training from scratch. Keep the same dataset split and training config when resuming.
 
 ### Evaluate on BraTS 2023 GLI
 
 ```bash
-python scripts/evaluate_brats2023.py \
-  --checkpoint outputs/exp043/best_model.pth \
-  --config configs/exp043.yaml \
-  --dataset_root /path/to/BraTS2023_GLI
+python scripts/evaluate_brats2023.py --checkpoint outputs/exp041/best_model.pth --config configs/exp041.yaml --dataset_root "path/to/BraTS2023_GLI"
 ```
 
+Use `--max_subjects 5` for a short smoke run. To require a verified non-overlap cohort, pass the JSON from [the overlap audit script](scripts/audit_brats_overlap.py) as `--overlap-audit` and add `--require-clean-audit`.
+
 ### Plot training curves
+
+Run from the repository root after generating `outputs/<experiment>/history.json` files.
 
 ```bash
 python scripts/plot_training_curves.py
 ```
 
 ### Visualize predictions
+
+These analysis scripts use local paths rather than CLI options. Before running them, update `data_dir` in each script and make the checkpoints referenced by that script available under `outputs/`.
 
 ```bash
 python scripts/visualize_best_cases.py
@@ -363,19 +357,15 @@ python scripts/visualize_outliers.py
 
 ## Reproducibility Notes
 
-- Set the dataset path in each config before training. Many configs use `KAGGLE_PATH` as a placeholder.
-- Large datasets and model weights are not included in the repository.
-- Checkpoints under `outputs/` are local experiment artifacts and may be ignored by Git depending on file type.
-- The reported results depend on the exact config, seed, split, preprocessing, thresholds, and post-processing settings.
-- For Mamba experiments, CUDA package compatibility is important. Use `requirements-mamba.txt` and verify the installed PyTorch/CUDA versions.
+- Record the config, dataset version, seed, split, and preprocessing for each run. The default seed is `42` unless overridden.
+- Keep the checkpoint and metrics JSON together. Record any threshold, TTA, or post-processing changes when comparing runs.
 
 ## Limitations
 
 - Most experiments are 2D or 2.5D rather than full 3D, which reduces memory cost but may lose some volumetric context.
-- BraTS 2023 GLI is used for external validation; performance should not be interpreted as a replacement for a fully controlled multi-center test protocol.
-- HD95 can be highly sensitive to tiny false-positive or false-negative regions, especially for ET.
-- Extremely small enhancing tumor regions can be missed entirely. For example, `BraTS20_Training_307` contains only about 32 ET voxels and is a documented ET failure case.
-- Kaggle session time limits may require checkpoint resume or shorter slice ranges for large experiment sweeps.
+- Multiple configurations were compared on the same 39 internal test cases, with few independent runs per setting. Sensitivity to the seed remains unquantified.
+- The BraTS 2023 scores describe the evaluated cases. Patient overlap with BraTS 2020 remains unverified.
+- Very small ET regions can be missed, and false positives on ET-empty cases can heavily affect mean HD95. See [Known Failure Cases](#known-failure-cases).
 
 ## License
 

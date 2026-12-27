@@ -116,7 +116,7 @@ def print_warnings(rows):
             warnings.append(f"{row['exp']}: missing source checkpoint {row['checkpoint_path']}")
         if row["thresholds_from_results_path"] and not os.path.exists(row["thresholds_from_results_path"]):
             warnings.append(f"{row['exp']}: missing threshold source {row['thresholds_from_results_path']}")
-        if row["has_result"] and not row["has_per_subject"] and row["exp"] >= "exp023":
+        if row["has_result"] and not row["has_per_subject"] and row["exp"] >= "exp022":
             warnings.append(f"{row['exp']}: result exists but has no per_subject details")
         if row["arch"].endswith("2_5d") and row["in_channels"] != 4 * int(row["context_slices"]):
             warnings.append(f"{row['exp']}: 2.5D in_channels does not match 4 * context_slices")

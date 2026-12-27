@@ -72,69 +72,6 @@ def weighted_dice_bce_loss(pred, target, dice_weight=0.5, bce_channel_weights=No
 
     return dice_weight * d_loss + (1.0 - dice_weight) * bce.mean()
 
-def region_adaptive_dice_bce_loss(
-    pred,
-    target,
-    dice_weight=0.5,
-    adaptive_channel="ET",
-    adaptive_region="TC",
-    region_multiplier=1.5,
-    smooth=1.,
-):
-    """
-    Dice + BCE thích ứng theo vùng (region-adaptive).
-
-    Thứ tự kênh: [WT, TC, ET]. Khác với việc gán trọng số kênh toàn cục, phương pháp này chỉ
-    tăng cường độ phạt BCE của kênh được chọn bên trong một vùng giải phẫu cụ thể từ ground-truth,
-    ví dụ: phạt lỗi sai của ET bên trong vùng TC.
-    """
-    channel_to_idx = {"WT": 0, "TC": 1, "ET": 2}
-    if adaptive_channel not in channel_to_idx:
-        raise ValueError(f"adaptive_channel must be one of {list(channel_to_idx)}, got {adaptive_channel}")
-    if adaptive_region not in channel_to_idx:
-        raise ValueError(f"adaptive_region must be one of {list(channel_to_idx)}, got {adaptive_region}")
-
-    d_loss = dice_loss(pred, target, smooth=smooth)
-    bce = F.binary_cross_entropy(pred, target, reduction="none")
-
-    channel_idx = channel_to_idx[adaptive_channel]
-    region_idx = channel_to_idx[adaptive_region]
-    region_mask = target[:, region_idx:region_idx + 1]
-
-    weights = torch.ones_like(bce)
-    weights[:, channel_idx:channel_idx + 1] = (
-        1.0 + (float(region_multiplier) - 1.0) * region_mask
-    )
-    bce_loss = (bce * weights).mean()
-    return dice_weight * d_loss + (1.0 - dice_weight) * bce_loss
-
-def et_positive_adaptive_dice_bce_loss(
-    pred,
-    target,
-    dice_weight=0.5,
-    positive_multiplier=1.5,
-    smooth=1.,
-):
-    """
-    Dice + BCE tích hợp tăng trọng số phạt cho các ca dương tính/bỏ sót (False Negative) của ET.
-
-    Thứ tự kênh là [WT, TC, ET]. Điều này tránh được lỗi của Exp046 là tăng BCE cho mọi voxel ET bên trong TC
-    (kể cả những voxel thuộc TC nhưng không phải ET). Chỉ có phần hạng tử dương tính của ET
-    là -GT_ET * log(Pred_ET) được nhân thêm trọng số.
-    """
-    d_loss = dice_loss(pred, target, smooth=smooth)
-
-    eps = 1e-7
-    pred_clamped = pred.clamp(eps, 1.0 - eps)
-    positive_term = -target * torch.log(pred_clamped)
-    negative_term = -(1.0 - target) * torch.log(1.0 - pred_clamped)
-
-    weights = torch.ones_like(positive_term)
-    weights[:, 2:3] = float(positive_multiplier)
-    bce_loss = (positive_term * weights + negative_term).mean()
-
-    return dice_weight * d_loss + (1.0 - dice_weight) * bce_loss
-
 def hierarchy_consistency_loss(pred):
     """
     Hàm mất mát phạt các vi phạm phân cấp vùng u BraTS: ET phải nằm trong TC, TC phải nằm trong WT.

@@ -1,5 +1,5 @@
 """
-Mô tả: Kiến trúc mô hình Attention U-Net 2D (Exp009 - Exp018). Tích hợp cơ chế Attention Gate trên các kết nối tắt (skip connections) để mô hình tập trung vào vùng khối u đích tốt hơn.
+Mô tả: Kiến trúc mô hình Attention U-Net 2D (Exp009 - Exp017). Tích hợp cơ chế Attention Gate trên các kết nối tắt (skip connections) để mô hình tập trung vào vùng khối u đích tốt hơn.
 Đầu vào:
     x (torch.Tensor): Tensor ảnh MRI [Batch, Channels, Height, Width].
 Đầu ra:

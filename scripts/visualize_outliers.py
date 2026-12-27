@@ -122,7 +122,7 @@ def make_frame(s_idx, vols, pred_vol, sid):
     pr_o = build_overlay(f_s, wt_p, tc_p, et_p)
     
     imgs = [f_s, t2_s, gt_o, pr_o]
-    titles = ["FLAIR", "T2", "Ground Truth", "Prediction (Exp023)"]
+    titles = ["FLAIR", "T2", "Ground Truth", "Prediction (Exp022)"]
     
     for i in range(4):
         ax = axes[i]
@@ -155,7 +155,7 @@ def main():
     print(f"Using device: {device}")
     
     model = DisentangledFusionUNet2D(n_channels=4, n_classes=3, init_features=64).to(device)
-    ckpt_path = "outputs/exp021/best_model.pth"
+    ckpt_path = "outputs/exp020/best_model.pth"
     model.load_state_dict(torch.load(ckpt_path, map_location=device, weights_only=True))
     model.eval()
     

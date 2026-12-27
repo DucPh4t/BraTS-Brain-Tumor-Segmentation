@@ -11,7 +11,6 @@ from src.models.resnet_unet import (
     ResNet34UNet2D,
     ResNet34RegionHeadsUNet2D,
     ResNet34RegionBranchesUNet2D,
-    ResNet34RegionHeadsDeepSupervisionUNet2D,
 )
 from src.models.multimodal_unet import (
     MultiModalStemUNet2D,
@@ -22,10 +21,6 @@ from src.models.multimodal_unet import (
     DisentangledFusionMultiScalePresenceUNet2D,
     DisentangledFusionUNet2_5D,
     DisentangledFusionAttentionUNet2D,
-)
-from src.models.hybrid_mamba_unet import (
-    Hybrid2_5DMambaRegionHeadsUNet,
-    HybridHighResolution2_5DMambaGatedRegionHeadsUNet,
 )
 from src.engine.trainer import Trainer
 from src.engine.evaluator import Evaluator
@@ -177,62 +172,6 @@ def main():
             return_features=config["model"].get("return_features", False),
         ).to(device)
         arch_name = "Disentangled Fusion Attention U-Net 2D"
-    elif arch == "hybrid_2_5d_mamba_region_heads_unet":
-        adapter_cfg = config["model"].get("adapter", {})
-        mamba_cfg = config["model"].get("mamba", {})
-        model = Hybrid2_5DMambaRegionHeadsUNet(
-            n_channels=config["model"].get("in_channels", 20),
-            n_classes=config["model"].get("num_classes", 3),
-            init_features=init_features,
-            num_modalities=config["model"].get("num_modalities", 4),
-            context_slices=config["data"].get("context_slices", 5),
-            context_channels=adapter_cfg.get("context_channels", [8, 16, 32]),
-            reconstruction_channels=adapter_cfg.get(
-                "reconstruction_channels", [16, 8, 8]
-            ),
-            mamba_layers=mamba_cfg.get("num_layers", 1),
-            d_model=mamba_cfg.get("d_model", 32),
-            d_state=mamba_cfg.get("d_state", 16),
-            d_conv=mamba_cfg.get("d_conv", 4),
-            expand=mamba_cfg.get("expand", 2),
-            scan_orders=mamba_cfg.get("scan_orders", 4),
-            mamba_residual_scale_init=mamba_cfg.get("residual_scale_init", 0.1),
-            adapter_scale_init=adapter_cfg.get("residual_scale_init", 1.0),
-            zero_init_delta=adapter_cfg.get("zero_init_delta", True),
-            encoder_weights=encoder_weights,
-            require_encoder_weights=require_encoder_weights,
-        ).to(device)
-        arch_name = "2.5D Mamba Adapter + ResNet34 Region-Heads U-Net"
-    elif arch == "highres_gated_2_5d_mamba_region_heads_unet":
-        adapter_cfg = config["model"].get("adapter", {})
-        mamba_cfg = config["model"].get("mamba", {})
-        model = HybridHighResolution2_5DMambaGatedRegionHeadsUNet(
-            n_channels=config["model"].get("in_channels", 20),
-            n_classes=config["model"].get("num_classes", 3),
-            init_features=init_features,
-            num_modalities=config["model"].get("num_modalities", 4),
-            context_slices=config["data"].get("context_slices", 5),
-            context_channels=adapter_cfg.get("context_channels", [8, 32]),
-            reconstruction_channels=adapter_cfg.get(
-                "reconstruction_channels", [16, 8]
-            ),
-            gate_hidden_channels=adapter_cfg.get("gate_hidden_channels", 32),
-            gate_initial_value=adapter_cfg.get("gate_initial_value", 0.1),
-            delta_scale=adapter_cfg.get("delta_scale", 1.0),
-            zero_init_delta=adapter_cfg.get("zero_init_delta", True),
-            mamba_layers=mamba_cfg.get("num_layers", 1),
-            d_model=mamba_cfg.get("d_model", 32),
-            d_state=mamba_cfg.get("d_state", 16),
-            d_conv=mamba_cfg.get("d_conv", 4),
-            expand=mamba_cfg.get("expand", 2),
-            scan_orders=mamba_cfg.get("scan_orders", 4),
-            mamba_residual_scale_init=mamba_cfg.get("residual_scale_init", 0.1),
-            pack_scan_orders=mamba_cfg.get("pack_scan_orders", False),
-            activation_checkpointing=mamba_cfg.get("activation_checkpointing", True),
-            encoder_weights=encoder_weights,
-            require_encoder_weights=require_encoder_weights,
-        ).to(device)
-        arch_name = "High-Resolution Gated 2.5D Mamba + Exp043 Trunk"
     elif arch == "resnet34_unet2d":
         model = ResNet34UNet2D(
             n_channels=config["model"].get("in_channels", 4),
@@ -261,15 +200,6 @@ def main():
             require_encoder_weights=require_encoder_weights,
         ).to(device)
         arch_name = "ResNet34 True Region-Branches U-Net 2D"
-    elif arch == "resnet34_region_heads_deep_supervision_unet2d":
-        model = ResNet34RegionHeadsDeepSupervisionUNet2D(
-            n_channels=config["model"].get("in_channels", 4),
-            n_classes=config["model"].get("num_classes", 3),
-            init_features=init_features,
-            encoder_weights=encoder_weights,
-            require_encoder_weights=require_encoder_weights,
-        ).to(device)
-        arch_name = "ResNet34 Region-Heads Deep-Supervision U-Net 2D"
     else:
         model = UNet2D(init_features=init_features).to(device)
         arch_name = "U-Net 2D"

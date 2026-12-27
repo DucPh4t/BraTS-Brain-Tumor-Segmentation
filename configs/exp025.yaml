@@ -1,12 +1,12 @@
 # ============================================================
-# Exp025 — Giai đoạn I: Tinh chỉnh ngưỡng kết hợp TTA
-# Mô hình nền tảng: Checkpoint của Exp021, không huấn luyện lại
-# Thay đổi: Tinh chỉnh ngưỡng WT/TC/ET kết hợp bật TTA
-# Mục tiêu: Tối ưu hóa tham số dự phòng TTA
+# Exp025 — Giai đoạn I: Ngưỡng kết hợp TTA + Hậu xử lý
+# Mô hình nền tảng: Checkpoint của Exp020, không huấn luyện lại
+# Thay đổi: Tải các ngưỡng từ Exp024, tinh chỉnh lọc bỏ thành phần liên thông nhỏ
+# Mục tiêu: Loại bỏ các nhiễu đốm nhỏ dự đoán sai
 # ============================================================
 
 exp_name: "exp025"
-description: "Nhóm I Exp025 — Exp021 frozen checkpoint + TTA-aware threshold tuning"
+description: "Nhóm I Exp025 — Exp020 frozen checkpoint + TTA-aware thresholds + post-processing"
 
 data:
   root_dir: "KAGGLE_PATH"
@@ -40,8 +40,9 @@ training:
   monitor_metric: "mean_val_dice"
 
 evaluation:
-  source_exp: "exp021"
-  checkpoint_path: "outputs/exp021/best_model.pth"
+  source_exp: "exp020"
+  checkpoint_path: "outputs/exp020/best_model.pth"
+  thresholds_from_results_path: "outputs/exp024/results.json"
   split: "test"
   batch_size: 16
   thresholds:
@@ -51,16 +52,21 @@ evaluation:
   tta:
     enabled: true
     flips: ["none", "h", "w", "hw"]
-  threshold_tuning:
-    enabled: true
-    split: "val"
-    top_k_hd95: 5
-    grids:
-      WT: [0.45, 0.50, 0.55]
-      TC: [0.40, 0.45, 0.50, 0.55]
-      ET: [0.30, 0.35, 0.40, 0.45, 0.50]
   postprocess:
-    enabled: false
+    enabled: true
     enforce_hierarchy: true
-  et_rescue:
-    enabled: false
+    min_component_voxels:
+      WT: 0
+      TC: 0
+      ET: 50
+    keep_largest:
+      WT: false
+      TC: false
+      ET: false
+    tune:
+      enabled: true
+      split: "val"
+      candidate_min_component_voxels:
+        WT: [0]
+        TC: [0]
+        ET: [0, 20, 50, 100]
