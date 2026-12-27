@@ -140,6 +140,23 @@ Open [BraTS Viewer](http://127.0.0.1:8876) and choose one case folder. For local
 
 ![BraTS Viewer showing prediction and reference masks on the same MRI slice](outputs/figures/brats_viewer_exp041.png)
 
+### Browser inference with ONNX FP32
+
+Open [BraTS Viewer on Vercel](https://brats-viewer.vercel.app) and select a local BraTS case folder. The first inference downloads the FP32 model (about 98 MB).
+
+The browser build runs Exp041 with ONNX Runtime Web (WASM). It reads the selected NIfTI files locally and keeps the existing WT, TC, ET channel order and strict `> 0.5` threshold. The static build contains the exported model and runtime files. MRI files and labels remain on the user's device.
+
+Install `onnx` and `onnxruntime` in the project Python environment in addition to the usual dependencies. Export from the repository root with one or more local case folders to check against PyTorch:
+
+```sh
+python -m scripts.export_exp041_onnx outputs/exp041/exp041.onnx demo_cases/BraTS20_Training_244
+npm --prefix web_demo/browser ci
+npm --prefix web_demo/browser run build
+python -m http.server 8765 --bind 127.0.0.1 --directory web_demo/browser/dist
+```
+
+Open [the local browser viewer](http://127.0.0.1:8765) and choose a BraTS case folder. Deploy only the generated `web_demo/browser/dist` directory as a static site.
+
 ## Project Structure
 
 ```text

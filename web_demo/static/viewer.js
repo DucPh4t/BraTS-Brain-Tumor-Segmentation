@@ -40,6 +40,8 @@ async function decodeMask(url) {
   return scratchContext.getImageData(0, 0, 240, 240).data;
 }
 
+const browser = globalThis.bratsBrowser;
+
 function setStatus(message, kind) {
   controls.status.textContent = message;
   controls.status.dataset.state = kind;
@@ -115,11 +117,17 @@ async function loadSlice(index) {
   }
   for (const layer of layers) el(`dice-${layer.name}`).textContent = "—";
   try {
-    const frame = await getJSON(`/api/slice?${query}`, request.signal);
-    const images = await Promise.all(Object.entries(frame.images).map(async ([name, url]) => [name, await decodeImage(url)]));
-    const masks = await Promise.all(Object.entries(frame.masks).map(async ([name, url]) => [name, await decodeMask(url)]));
+    const frame = browser
+      ? await browser.frame(state.case, index, request.signal)
+      : await getJSON(`/api/slice?${query}`, request.signal);
+    if (!browser) {
+      const images = await Promise.all(Object.entries(frame.images).map(async ([name, url]) => [name, await decodeImage(url)]));
+      const masks = await Promise.all(Object.entries(frame.masks).map(async ([name, url]) => [name, await decodeMask(url)]));
+      frame.images = Object.fromEntries(images);
+      frame.masks = Object.fromEntries(masks);
+    }
     if (request.signal.aborted) return;
-    state.frame = { images: Object.fromEntries(images), masks: Object.fromEntries(masks) };
+    state.frame = frame;
     controls.slider.max = frame.depth - 1;
     controls.slider.value = frame.index;
     controls.slider.disabled = false;
@@ -188,13 +196,17 @@ controls.cases.addEventListener("change", async () => {
   controls.cases.disabled = true;
   controls.slider.disabled = controls.previous.disabled = controls.next.disabled = true;
   setStatus("Đang đọc bốn chuỗi MRI…", "loading");
-  const data = new FormData();
-  for (const file of files) data.append("files", file, file.name);
   try {
-    const response = await fetch("/api/import", { method: "POST", body: data });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
-    state.case = result;
+    if (browser) {
+      state.case = await browser.importCase(files);
+    } else {
+      const data = new FormData();
+      for (const file of files) data.append("files", file, file.name);
+      const response = await fetch("/api/import", { method: "POST", body: data });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      state.case = result;
+    }
     await loadSlice();
   } catch (error) {
     if (state.case && state.frame) {
