@@ -6,9 +6,9 @@
   --stroke: #2b4049;
   --base: #101a22;
   --accent: #8cf1d4;
-  --wt: #5edfc2;
-  --tc: #ffbd69;
-  --et: #ff789d;
+  --wt: #33cc33;
+  --tc: #e63333;
+  --et: #ffe600;
   font: 15px/1.45 "Avenir Next", "Segoe UI", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -129,11 +129,19 @@ footer span { margin: 0 4px; }
 .import-dialog-head h2 { margin: 0 0 2px; font-size: 24px; line-height: 1.2; }
 .import-dialog-head p, .import-dialog-footer p { color: var(--muted); font-size: 13px; }
 .import-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.import-dialog-actions button {
+.import-drop {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 10px; padding: 14px; border: 1px dashed #4c747c;
+  border-radius: 9px; background: #10242c;
+}
+.import-drop[data-over] { background: #1a393b; border-color: var(--accent); }
+.import-drop strong, .import-drop span { display: block; }
+.import-drop span { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.import-dialog-actions button, .import-drop button {
   padding: 8px 12px; border: 1px solid #405862; border-radius: 7px;
   background: #1c323c; color: var(--ink); font-weight: 650;
 }
-.import-dialog-actions button:hover:not(:disabled) { border-color: var(--accent); }
+.import-dialog-actions button:hover:not(:disabled), .import-drop button:hover { border-color: var(--accent); }
 .import-file-list {
   list-style: none; margin: 15px 0; padding: 0; overflow: hidden;
   border: 1px solid var(--stroke); border-radius: 9px; background: #101d25;

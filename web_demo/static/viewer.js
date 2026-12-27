@@ -7,11 +7,16 @@ const controls = {
 };
 const caseInputs = [controls.cases, el("case-files")];
 const importStatus = el("import-status");
+const palette = getComputedStyle(document.documentElement);
 const layers = [
-  { name: "WT", color: [94, 223, 194] },
-  { name: "TC", color: [255, 189, 105] },
-  { name: "ET", color: [255, 120, 157] },
-];
+  { name: "WT", opacity: 0.45 },
+  { name: "TC", opacity: 0.55 },
+  { name: "ET", opacity: 0.65 },
+].map(layer => ({
+  ...layer,
+  color: palette.getPropertyValue(`--${layer.name.toLowerCase()}`).trim()
+    .slice(1).match(/../g).map(hex => Number.parseInt(hex, 16)),
+}));
 const state = {
   modality: "flair", mode: "overlay", frame: null, request: null, scheduled: null,
 };
@@ -70,25 +75,16 @@ function paint(canvas, frame, mask) {
 
   const displayed = checkboxes.map((checkbox) => checkbox.checked);
   const target = ctx.getImageData(0, 0, width, height);
-  const alpha = state.mode === "mask" ? 1 : Number(controls.opacity.value) / 100;
-  const layerAt = (offset) => {
-    for (let i = layers.length - 1; i >= 0; i -= 1) {
-      if (displayed[i] && mask[offset + i]) return i;
-    }
-    return -1;
-  };
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const offset = (y * width + x) * 4;
-      const layer = layerAt(offset);
-      if (layer < 0) continue;
-      const edge = x === 0 || y === 0 || x === width - 1 || y === height - 1
-        || layerAt(offset - 4) !== layer || layerAt(offset + 4) !== layer
-        || layerAt(offset - width * 4) !== layer || layerAt(offset + width * 4) !== layer;
-      const opacity = edge ? 1 : alpha;
+  // The report composites WT, TC and ET in order with these opacities at 55%.
+  const alphaScale = Number(controls.opacity.value) / 55;
+  for (const [index, layer] of layers.entries()) {
+    if (!displayed[index]) continue;
+    const alpha = state.mode === "mask" ? 1 : Math.min(1, layer.opacity * alphaScale);
+    for (let offset = 0; offset < target.data.length; offset += 4) {
+      if (!mask[offset + index]) continue;
       for (let channel = 0; channel < 3; channel += 1) {
-        target.data[offset + channel] = target.data[offset + channel] * (1 - opacity)
-          + layers[layer].color[channel] * opacity;
+        target.data[offset + channel] = target.data[offset + channel] * (1 - alpha)
+          + layer.color[channel] * alpha;
       }
     }
   }
@@ -231,14 +227,13 @@ function selectedNifti(files) {
 function wireImportDialog() {
   const dialog = el("import-dialog");
   const open = el("open-import");
-  const folder = el("pick-folder");
+  const drop = el("import-drop");
   const picker = el("pick-files");
   const confirm = el("confirm-import");
   const error = el("import-dialog-error");
   const roles = new Map([["flair", "FLAIR"], ["t1", "T1"], ["t1ce", "T1ce"],
     ["t2", "T2"], ["seg", "Nhãn (tùy chọn)"]]);
   let pending = [];
-  let selection = 0;
 
   function showFiles(files) {
     pending = files;
@@ -272,29 +267,27 @@ function wireImportDialog() {
 
   document.body.classList.add("browser-import");
   open.hidden = false;
-  folder.hidden = typeof window.showDirectoryPicker !== "function";
   open.addEventListener("click", () => { showFiles([]); dialog.showModal(); });
   el("cancel-import").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", () => { selection += 1; pending = []; });
+  dialog.addEventListener("close", () => { pending = []; delete drop.dataset.over; });
   picker.addEventListener("click", () => el("case-files").click());
   el("case-files").addEventListener("change", event => {
-    selection += 1;
     showFiles(selectedNifti(event.currentTarget.files));
     event.currentTarget.value = "";
   });
-  folder.addEventListener("click", async () => {
-    const request = ++selection;
-    try {
-      const directory = await window.showDirectoryPicker({ mode: "read" });
-      const files = [];
-      for await (const entry of directory.values()) {
-        if (entry.kind === "file" && /\.nii(?:\.gz)?$/i.test(entry.name)) files.push(await entry.getFile());
-      }
-      if (request === selection && dialog.open) showFiles(files);
-    } catch (exception) {
-      if (exception.name === "AbortError" || request !== selection || !dialog.open) return;
+  dialog.addEventListener("dragover", event => event.preventDefault());
+  drop.addEventListener("dragover", () => { drop.dataset.over = ""; });
+  drop.addEventListener("dragleave", event => {
+    if (!drop.contains(event.relatedTarget)) delete drop.dataset.over;
+  });
+  dialog.addEventListener("drop", event => {
+    event.preventDefault();
+    delete drop.dataset.over;
+    const files = selectedNifti(event.dataTransfer.files);
+    showFiles(files);
+    if (!files.length) {
       error.hidden = false;
-      error.textContent = "Không mở được thư mục. Hãy dùng nút Chọn tệp MRI.";
+      error.textContent = "Hãy kéo các tệp .nii hoặc .nii.gz từ bên trong thư mục ca.";
     }
   });
   confirm.addEventListener("click", () => {

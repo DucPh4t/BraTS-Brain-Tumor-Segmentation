@@ -190,7 +190,7 @@ function frameFromOutput({ depth, volumes }, index, sample, output) {
       const y = size - 1 - Math.floor(i / size);
       const pixel = x * size + y;
       const value = sample[channel * plane + pixel];
-      const gray = value === 0 ? 0 : Math.trunc(Math.max(0, Math.min(1, (value + 2) / 4.5)) * 255);
+      const gray = value === 0 ? 155 : Math.trunc(Math.max(0, Math.min(1, (value + 2) / 4.5)) * 255);
       const offset = i * 4;
       frame.data.fill(gray, offset, offset + 3);
       frame.data[offset + 3] = 255;

@@ -146,7 +146,7 @@ class SliceViewer:
 
         # Apply the same rotation for the display image and both mask sets.
         images = {
-            name: png_data(np.rot90(np.where(plane != 0, np.clip((plane + 2) / 4.5, 0, 1) * 255, 0).astype(np.uint8)))
+            name: png_data(np.rot90(np.where(plane != 0, np.clip((plane + 2) / 4.5, 0, 1) * 255, 155).astype(np.uint8)))
             for name, plane in zip(MODALITIES, sample)
         }
         masks = {
