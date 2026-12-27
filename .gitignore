@@ -79,3 +79,6 @@ scratch/lit_pdfs/
 scratch/lit_html/
 scratch/pdf_text/
 _backup_*/
+
+# Local MRI samples for the demo
+/demo_cases/

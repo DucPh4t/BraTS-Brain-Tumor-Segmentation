@@ -17,14 +17,16 @@
     <div class="intro">
       <div class="intro-label"><span></span>BraTS 2020</div>
       <h1>Phân đoạn u não trên MRI</h1>
-      <p>Chọn ca và đối chiếu mặt nạ dự đoán với nhãn chuẩn trên cùng lát cắt.</p>
+      <p>Import một ca BraTS để xem lát MRI và mặt nạ phân đoạn.</p>
     </div>
 
     <div class="workspace">
       <aside class="controls" aria-label="Điều khiển hiển thị">
         <section>
-          <label class="section-label" for="case">Ca MRI <span id="case-count"></span></label>
-          <select id="case" disabled><option>Đang tải…</option></select>
+          <label class="section-label" for="case">Ca MRI</label>
+          <label class="import-button" for="case">Chọn thư mục ca</label>
+          <input id="case" type="file" webkitdirectory multiple aria-describedby="import-hint">
+          <p id="import-hint" class="import-hint">Chọn một ca trong demo_cases. Mặt nạ chuẩn là tùy chọn.</p>
         </section>
         <section>
           <h2 class="section-label">Chuỗi MRI hiển thị</h2>
@@ -63,18 +65,18 @@
 
       <section class="reading" aria-label="Đối chiếu lát cắt">
         <div class="reading-top">
-          <div><h2>Mặt phẳng ngang</h2><p id="case-caption">Đang tải danh sách ca</p></div>
-          <p id="status" class="status" role="status">Đang kết nối…</p>
+          <div><h2>Mặt phẳng ngang</h2><p id="case-caption">Chưa import ca MRI</p></div>
+          <p id="status" class="status" role="status">Chờ chọn thư mục</p>
         </div>
 
-        <div class="panels" id="panels" aria-busy="true">
+        <div class="panels" id="panels" aria-busy="false">
           <figure class="panel">
             <figcaption><span class="key prediction"></span>Dự đoán <small>EXP041</small></figcaption>
             <div class="viewport"><canvas id="prediction" width="240" height="240" role="img" aria-label="Lát MRI với mặt nạ dự đoán"></canvas><span class="cross top-left"></span><span class="cross bottom-right"></span></div>
           </figure>
           <figure class="panel">
             <figcaption><span class="key reference"></span>Nhãn chuẩn <small>BRATS 2020</small></figcaption>
-            <div class="viewport"><canvas id="reference" width="240" height="240" role="img" aria-label="Lát MRI với mặt nạ tham chiếu"></canvas><span class="cross top-left"></span><span class="cross bottom-right"></span></div>
+            <div class="viewport"><p id="reference-empty" class="reference-empty">Chưa có nhãn chuẩn</p><canvas id="reference" width="240" height="240" role="img" aria-label="Lát MRI với mặt nạ tham chiếu"></canvas><span class="cross top-left"></span><span class="cross bottom-right"></span></div>
           </figure>
         </div>
 

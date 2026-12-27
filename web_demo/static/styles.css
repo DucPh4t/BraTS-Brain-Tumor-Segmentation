@@ -106,3 +106,9 @@ footer span { margin: 0 4px; }
   figcaption small { display: none; }
   .controls section { padding-inline: 10px; }
 }
+.import-button { display: inline-block; border: 1px solid #4c9b8c; border-radius: 6px; padding: 7px 10px; color: var(--accent); background: #193635; cursor: pointer; font-weight: 650; }
+.import-button:hover { background: #234843; }
+#case { width: 1px; height: 1px; position: absolute; opacity: 0; }
+section:focus-within .import-button { outline: 2px solid var(--accent); outline-offset: 3px; }
+.import-hint { color: var(--muted); font-size: 11px; margin-top: 6px; }
+.reference-empty { position: absolute; z-index: 1; color: var(--muted); font-size: 13px; }

@@ -4,7 +4,7 @@
 
 ## 1. Thiết lập và kết quả mô hình chủ lực
 
-Cách chia phân tầng BraTS 2020 theo bệnh nhân dùng 294 ca huấn luyện, 36 ca xác thực và 39 ca kiểm thử. Mô hình 2D nhận lát axial gồm FLAIR, T1, T1ce và T2, dùng encoder ResNet34, decoder U-Net và ba đầu ra WT, TC, ET. Hàm mất mát gồm Dice, BCE và loss phân cấp. Huấn luyện với AdamW (weight decay mặc định 10⁻⁵), batch 16, tốc độ học 0,0001 trong 30 epoch. Dice xác thực theo batch lát cắt cao nhất ở epoch 28.
+Cách chia phân tầng BraTS 2020 theo bệnh nhân dùng 294 ca huấn luyện, 36 ca xác thực và 39 ca kiểm thử. Mô hình 2D nhận lát axial gồm FLAIR, T1, T1ce và T2, dùng encoder ResNet34, decoder U-Net và ba đầu ra WT, TC, ET. Hàm mất mát gồm Dice, BCE và loss phân cấp. Huấn luyện với AdamW (weight decay 10⁻⁵ theo mặc định của mã huấn luyện), batch 16, tốc độ học 0,0001 trong 30 epoch. Dice xác thực theo batch lát cắt cao nhất ở epoch 28.
 
 Dự đoán theo lát được ghép thành thể tích để tính Dice và HD95. Exp041 dùng ngưỡng 0,5 cho ba vùng. TTA, hậu xử lý và cơ chế cứu ET được tắt ở lượt đánh giá này.
 

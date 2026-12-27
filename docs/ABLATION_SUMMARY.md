@@ -26,7 +26,7 @@ Bảng này tổng hợp 43 mã cấu hình. Mục 3.8 của báo cáo hướng 
 
 ### Hàm mất mát, bộ tối ưu và Attention U-Net
 
-Từ Exp013 đến Exp017, cấu hình giữ thiết lập Dice + BCE của Exp011 và đổi bộ tối ưu từ Adam sang AdamW với weight decay mặc định 10⁻⁵. Exp013–Exp015 thay đổi lịch tốc độ học, còn Exp016–Exp017 thay đổi kiến trúc. So với Exp011, kết quả phản ánh đồng thời việc đổi bộ tối ưu và thay đổi lịch tốc độ học hoặc kiến trúc.
+Từ Exp013 đến Exp017, cấu hình giữ thiết lập Dice + BCE của Exp011 và đổi bộ tối ưu từ Adam sang AdamW với weight decay 10⁻⁵ theo mặc định của mã huấn luyện. Exp013–Exp015 thay đổi lịch tốc độ học, còn Exp016–Exp017 thay đổi kiến trúc. So với Exp011, kết quả phản ánh đồng thời việc đổi bộ tối ưu và thay đổi lịch tốc độ học hoặc kiến trúc.
 
 | Mã | Cấu hình | Dice WT (%) | Dice TC (%) | Dice ET (%) | Mean Dice (%) | HD95 WT (mm) | HD95 TC (mm) | HD95 ET (mm) | Mean HD95 (mm) | Ghi chú |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

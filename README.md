@@ -128,7 +128,7 @@ On Kaggle or Colab, enable an NVIDIA GPU runtime, keep its CUDA-enabled PyTorch,
 
 ## Local MRI viewer
 
-The demo uses the existing **Exp041** checkpoint. Select a BraTS 2020 test case and an axial slice to compare the predicted and reference WT, TC, and ET masks. You can switch modalities, toggle regions, and adjust the overlay opacity. The Dice values in the viewer apply to the selected slice.
+The demo uses the existing **Exp041** checkpoint. Import a preprocessed BraTS 2020 case folder and select an axial slice to view predicted WT, TC, and ET masks. You can switch modalities, toggle regions, and adjust the overlay opacity. The Dice values in the viewer apply to the selected slice.
 
 Install the project dependencies, place the checkpoint at `outputs/exp041/best_model.pth`, and start the viewer from the repository root:
 
@@ -136,7 +136,7 @@ Install the project dependencies, place the checkpoint at `outputs/exp041/best_m
 python -m web_demo.app
 ```
 
-Open [BraTS Viewer](http://127.0.0.1:8876). If the BraTS 2020 data is in another folder, pass `--dataset-root` with the directory containing the `BraTS20_Training_*` case folders. Use `--device cpu` to select CPU inference and `--port` to change the local port.
+Open [BraTS Viewer](http://127.0.0.1:8876) and choose one case folder. For local testing, copy case folders you already have access to into `demo_cases/`. Each folder must provide aligned BraTS NIfTI files ending in `_flair`, `_t1`, `_t1ce`, and `_t2` with extension `.nii` or `.nii.gz`. Include `_seg` to display a reference mask and slice Dice. Use `--device cpu` for CPU inference and `--port` to change the local port.
 
 ![BraTS Viewer showing prediction and reference masks on the same MRI slice](outputs/figures/brats_viewer_exp041.png)
 

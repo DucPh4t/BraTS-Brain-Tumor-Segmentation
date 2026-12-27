@@ -9,7 +9,7 @@
 | Kiến trúc | ResNet34 khởi tạo từ ImageNet, bộ giải mã U-Net, ba đầu ra WT, TC, ET |
 | Đầu vào | Một lát axial gồm bốn kênh FLAIR, T1, T1ce, T2 với kích thước 240 × 240 |
 | Hàm mất mát | 0,5 Dice loss + 0,5 BCE + 0,1 loss phân cấp |
-| Huấn luyện | AdamW (weight decay mặc định 10⁻⁵), tốc độ học 0,0001, không dùng lịch học, batch 16, seed 42 |
+| Huấn luyện | AdamW (weight decay 10⁻⁵ theo mặc định của mã huấn luyện), tốc độ học 0,0001, không dùng lịch học, batch 16, seed 42 |
 | Chọn checkpoint | 30 epoch theo cấu hình và lịch sử. Dice xác thực theo batch lát cắt cao nhất ở epoch 28 |
 | Kiểm thử | Ngưỡng 0,5 cho ba vùng. Tắt TTA, hậu xử lý và cơ chế cứu ET |
 

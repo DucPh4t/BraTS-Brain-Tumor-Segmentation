@@ -57,6 +57,7 @@ function paint(canvas, frame, mask) {
   const { width, height } = canvas;
   ctx.fillStyle = "#070d11";
   ctx.fillRect(0, 0, width, height);
+  if (!mask) return;
   if (state.mode !== "mask") ctx.drawImage(frame.images[state.modality], 0, 0);
   if (state.mode === "image") return;
 
@@ -98,8 +99,8 @@ async function loadSlice(index) {
   state.request?.abort();
   const request = new AbortController();
   state.request = request;
-  const caseId = controls.cases.value;
-  const query = new URLSearchParams({ case: caseId });
+  const { token, name: caseId } = state.case;
+  const query = new URLSearchParams({ case: token });
   if (index !== undefined) {
     query.set("z", index);
     controls.slider.value = index;
@@ -130,6 +131,7 @@ async function loadSlice(index) {
       score.textContent = value === null ? "—" : scoreFormat.format(value);
       score.title = value === null ? "Cả hai mặt nạ rỗng trên lát này" : "Dice trên lát đang hiển thị";
     }
+    el("reference-empty").hidden = Boolean(frame.masks.reference);
     draw();
     setStatus("Đã chạy suy luận", "ready");
   } catch (error) {
@@ -154,7 +156,7 @@ function wireSegments(container, key, dataAttribute) {
   }
 }
 
-controls.cases.addEventListener("change", () => loadSlice());
+
 controls.slider.addEventListener("input", () => {
   state.request?.abort();
   const index = Number(controls.slider.value);
@@ -174,18 +176,33 @@ for (const checkbox of checkboxes) checkbox.addEventListener("change", draw);
 wireSegments(el("modalities"), "modality", "mod");
 wireSegments(el("modes"), "mode", "mode");
 
-async function initialize() {
+controls.cases.addEventListener("change", async () => {
+  const files = [...controls.cases.files].filter(file => /\.nii(?:\.gz)?$/i.test(file.name));
+  controls.cases.value = "";
+  if (!files.length) {
+    setStatus("Thư mục chưa có tệp NIfTI.", "error");
+    return;
+  }
+  clearTimeout(state.scheduled);
+  state.request?.abort();
+  controls.cases.disabled = true;
+  controls.slider.disabled = controls.previous.disabled = controls.next.disabled = true;
+  setStatus("Đang đọc bốn chuỗi MRI…", "loading");
+  const data = new FormData();
+  for (const file of files) data.append("files", file, file.name);
   try {
-    const { cases } = await getJSON("/api/cases");
-    controls.cases.replaceChildren(...cases.map((id) => new Option(id, id)));
-    el("case-count").textContent = `${cases.length} ca`;
-    const preferred = "BraTS20_Training_244";
-    controls.cases.value = cases.includes(preferred) ? preferred : cases[0];
-    controls.cases.disabled = false;
+    const response = await fetch("/api/import", { method: "POST", body: data });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    state.case = result;
     await loadSlice();
   } catch (error) {
+    if (state.case && state.frame) {
+      controls.slider.disabled = false;
+      updateNavigator(Number(controls.slider.value));
+    }
     setStatus(error.message, "error");
+  } finally {
+    controls.cases.disabled = false;
   }
-}
-
-initialize();
+});
