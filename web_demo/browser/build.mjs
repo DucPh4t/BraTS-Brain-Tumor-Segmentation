@@ -17,7 +17,7 @@ await writeFile(resolve(output, "index.html"), html
   .replace("Import một ca BraTS để xem lát MRI và mặt nạ phân đoạn.",
     "Nhập một ca BraTS 2020. ONNX FP32 chạy trong trình duyệt, dữ liệu MRI ở trên máy bạn.")
   .replace("Chọn một ca trong demo_cases. Mặt nạ chuẩn là tùy chọn.",
-    "Chọn thư mục chứa bốn chuỗi MRI. Mặt nạ chuẩn là tùy chọn."));
+    "Chọn bốn chuỗi MRI hoặc thư mục của ca. Mặt nạ chuẩn là tùy chọn."));
 await Promise.all([
   ...["styles.css", "viewer.js"].map(name => cp(resolve(staticFiles, name), resolve(output, name))),
   ...["ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm"].map(name =>

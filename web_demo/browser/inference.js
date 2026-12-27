@@ -5,6 +5,7 @@ const size = 240;
 const plane = size * size;
 const modalities = ["flair", "t1", "t1ce", "t2"];
 const regions = ["WT", "TC", "ET"];
+const matchMRIFile = name => name.match(/^(.+)_(flair|t1ce|t1|t2|seg)\.nii(?:\.gz)?$/i);
 const voxelReaders = {
   2: ["getUint8", 1], 4: ["getInt16", 2], 8: ["getInt32", 4],
   16: ["getFloat32", 4], 64: ["getFloat64", 8], 256: ["getInt8", 1],
@@ -96,11 +97,11 @@ function initialSlice(labels, depth) {
   return maxET ? bestET : maxTumor ? bestTumor : Math.floor(depth / 2);
 }
 
-async function importCase(files) {
+async function importCase(files, report = () => {}) {
   const roles = new Map();
   const names = new Set();
   for (const file of files) {
-    const match = file.name.match(/^(.+)_(flair|t1ce|t1|t2|seg)\.nii(?:\.gz)?$/i);
+    const match = matchMRIFile(file.name);
     if (!match) throw new Error("Tên tệp cần có hậu tố _flair, _t1, _t1ce, _t2 hoặc _seg.");
     const role = match[2].toLowerCase();
     if (roles.has(role)) throw new Error("Mỗi chuỗi MRI chỉ được có một tệp.");
@@ -113,6 +114,7 @@ async function importCase(files) {
   const volumes = {};
   let grid;
   for (const [role, file] of roles) {
+    report(role === "seg" ? "Đang đọc nhãn tham chiếu…" : `Đang đọc và chuẩn hóa ${role.toUpperCase()}…`);
     const volume = await readVolume(file, role === "seg");
     grid ??= volume;
     if (volume.depth !== grid.depth || volume.affine.some((entry, i) =>
@@ -138,10 +140,34 @@ function toSample(volumes, index) {
   return sample;
 }
 
-async function infer(sample) {
-  session ??= ort.InferenceSession.create("/exp041.onnx", { executionProviders: ["wasm"] })
+async function loadModel(report) {
+  report("Đang tải mô hình Exp041 (98 MB lần đầu)…");
+  const response = await fetch("/exp041.onnx");
+  if (!response.ok) throw new Error(`Tải mô hình Exp041 thất bại (HTTP ${response.status}). Hãy thử lại.`);
+  const total = Number(response.headers.get("Content-Length"));
+  let loaded = 0;
+  let last = -1;
+  const body = response.body?.pipeThrough(new TransformStream({
+    transform(chunk, controller) {
+      loaded += chunk.byteLength;
+      const mb = Math.round(loaded / 1e6);
+      if (mb !== last) {
+        last = mb;
+        report(`Đang tải mô hình Exp041: ${mb}${total ? `/${Math.round(total / 1e6)}` : ""} MB…`);
+      }
+      controller.enqueue(chunk);
+    },
+  }));
+  const bytes = await (body ? new Response(body) : response).arrayBuffer();
+  report("Đã tải mô hình. Đang khởi tạo ONNX…");
+  return ort.InferenceSession.create(new Uint8Array(bytes), { executionProviders: ["wasm"] });
+}
+
+async function infer(sample, report = () => {}) {
+  session ??= loadModel(report)
     .catch(error => { session = undefined; throw error; });
   const engine = await session;
+  report("Đang phân đoạn lát MRI…");
   const input = new ort.Tensor("float32", sample, [1, 4, size, size]);
   const output = await engine.run({ mri: input });
   return output.probabilities.data;
@@ -189,13 +215,13 @@ function frameFromOutput({ depth, volumes }, index, sample, output) {
   return { index, depth, images, masks, dice };
 }
 
-function frame(currentCase, index = currentCase.initial, signal) {
+function frame(currentCase, index = currentCase.initial, signal, report) {
   const work = queue.then(async () => {
     signal?.throwIfAborted();
     const cached = currentCase.cache.get(index);
     if (cached) return cached;
     const sample = toSample(currentCase.volumes, index);
-    const result = frameFromOutput(currentCase, index, sample, await infer(sample));
+    const result = frameFromOutput(currentCase, index, sample, await infer(sample, report));
     if (currentCase.cache.size >= 36) currentCase.cache.delete(currentCase.cache.keys().next().value);
     currentCase.cache.set(index, result);
     return result;
@@ -204,4 +230,4 @@ function frame(currentCase, index = currentCase.initial, signal) {
   return work;
 }
 
-globalThis.bratsBrowser = { importCase, frame, toSample, infer };
+globalThis.bratsBrowser = { importCase, frame, toSample, infer, matchMRIFile };

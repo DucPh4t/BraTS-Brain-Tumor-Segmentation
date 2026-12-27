@@ -26,7 +26,11 @@
           <label class="section-label" for="case">Ca MRI</label>
           <label class="import-button" for="case">Chọn thư mục ca</label>
           <input id="case" type="file" webkitdirectory multiple aria-describedby="import-hint">
+          <label class="import-button" for="case-files">Chọn tệp MRI</label>
+          <input id="case-files" type="file" multiple accept=".nii,.gz" aria-describedby="import-hint">
+          <button type="button" id="open-import" class="import-button" hidden>Nạp ca MRI</button>
           <p id="import-hint" class="import-hint">Chọn một ca trong demo_cases. Mặt nạ chuẩn là tùy chọn.</p>
+          <p id="import-status" class="import-status" role="status" hidden></p>
         </section>
         <section>
           <h2 class="section-label">Chuỗi MRI hiển thị</h2>
@@ -66,7 +70,7 @@
       <section class="reading" aria-label="Đối chiếu lát cắt">
         <div class="reading-top">
           <div><h2>Mặt phẳng ngang</h2><p id="case-caption">Chưa import ca MRI</p></div>
-          <p id="status" class="status" role="status">Chờ chọn thư mục</p>
+          <p id="status" class="status">Chờ chọn ca MRI</p>
         </div>
 
         <div class="panels" id="panels" aria-busy="false">
@@ -92,5 +96,27 @@
     </div>
     <footer>Demo đồ án tốt nghiệp <span>·</span> Nguyễn Đức Phát</footer>
   </main>
+  <dialog id="import-dialog" class="import-dialog" aria-labelledby="import-title">
+    <div class="import-dialog-head">
+      <span class="mark" aria-hidden="true"><i></i></span>
+      <div>
+        <h2 id="import-title">Nạp ca MRI</h2>
+        <p>Chọn bốn chuỗi NIfTI của cùng một ca BraTS.</p>
+      </div>
+    </div>
+    <div class="import-dialog-actions">
+      <button type="button" id="pick-folder" hidden>Chọn thư mục</button>
+      <button type="button" id="pick-files">Chọn tệp MRI</button>
+    </div>
+    <ul id="import-file-list" class="import-file-list" aria-label="Các chuỗi MRI" aria-live="polite"></ul>
+    <p id="import-dialog-error" class="import-dialog-error" role="alert" hidden></p>
+    <div class="import-dialog-footer">
+      <p>Tệp MRI chỉ được xử lý trên thiết bị này.</p>
+      <div class="import-dialog-actions">
+        <button type="button" id="cancel-import">Hủy</button>
+        <button type="button" id="confirm-import" class="import-confirm" disabled>Nạp ca MRI</button>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>
