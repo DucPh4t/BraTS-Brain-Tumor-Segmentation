@@ -1,0 +1,29 @@
+{
+  "exp": "exp041",
+  "split": "BraTS 2020 test",
+  "n_cases": 39,
+  "counts_by_region": {
+    "TC": [
+      1259271,
+      127304,
+      323166
+    ],
+    "ET": [
+      578572,
+      99250,
+      80686
+    ]
+  },
+  "count_columns": [
+    "TP",
+    "FP",
+    "FN"
+  ],
+  "et_status": {
+    "empty": 1,
+    "miss": 1,
+    "false": 1,
+    "present": 36,
+    "disjoint": 0
+  }
+}

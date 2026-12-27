@@ -1,0 +1,339 @@
+{
+ "note": "Wilcoxon signed-rank hai phía (scipy mặc định, bỏ cặp chênh 0); Holm trên 7 phép so sánh Mean Dice. mean_diff_pp tính trực tiếp từ Dice theo ca, có thể lệch 0,01 đpt so với hiệu của các giá trị đã làm tròn.",
+ "scipy": "1.17.1",
+ "pairs": [
+  {
+   "after": "exp035",
+   "before": "exp034",
+   "change": "Thêm loss phân cấp (hợp nhất chung–riêng, ba đầu ra)",
+   "n": 39,
+   "dice": {
+    "WT": {
+     "mean_diff_pp": 1.2888861008179493,
+     "n_better": 25,
+     "n_worse": 14,
+     "p_wilcoxon": 0.039960665642865933
+    },
+    "TC": {
+     "mean_diff_pp": 3.072285613952539,
+     "n_better": 27,
+     "n_worse": 12,
+     "p_wilcoxon": 0.0010550297411100473
+    },
+    "ET": {
+     "mean_diff_pp": 2.059461845037265,
+     "n_better": 20,
+     "n_worse": 16,
+     "p_wilcoxon": 0.19765298606564796
+    },
+    "Mean": {
+     "mean_diff_pp": 2.1402111866025857,
+     "n_better": 26,
+     "n_worse": 13,
+     "p_wilcoxon": 0.016812384987133555,
+     "p_holm": 0.10087430992280133
+    }
+   }
+  },
+  {
+   "after": "exp041",
+   "before": "exp040",
+   "change": "Ba đầu ra và loss phân cấp (ResNet34 U-Net)",
+   "n": 39,
+   "dice": {
+    "WT": {
+     "mean_diff_pp": -0.5757772005521333,
+     "n_better": 15,
+     "n_worse": 24,
+     "p_wilcoxon": 0.05256650934825302
+    },
+    "TC": {
+     "mean_diff_pp": 0.10423194139431685,
+     "n_better": 14,
+     "n_worse": 25,
+     "p_wilcoxon": 0.3153833994147135
+    },
+    "ET": {
+     "mean_diff_pp": 3.5651436218848596,
+     "n_better": 11,
+     "n_worse": 25,
+     "p_wilcoxon": 0.29252045056087816
+    },
+    "Mean": {
+     "mean_diff_pp": 1.0311994542423477,
+     "n_better": 15,
+     "n_worse": 24,
+     "p_wilcoxon": 0.7042608358424332,
+     "p_holm": 1.0
+    }
+   }
+  },
+  {
+   "after": "exp041",
+   "before": "exp035",
+   "change": "So sánh hai kiến trúc phân đoạn",
+   "n": 39,
+   "dice": {
+    "WT": {
+     "mean_diff_pp": -0.16326629198514497,
+     "n_better": 18,
+     "n_worse": 21,
+     "p_wilcoxon": 0.6636639096868748
+    },
+    "TC": {
+     "mean_diff_pp": 0.5067489850215423,
+     "n_better": 19,
+     "n_worse": 20,
+     "p_wilcoxon": 0.47657686086313333
+    },
+    "ET": {
+     "mean_diff_pp": 0.44866387660686785,
+     "n_better": 12,
+     "n_worse": 24,
+     "p_wilcoxon": 0.028979159318306184
+    },
+    "Mean": {
+     "mean_diff_pp": 0.26404885654775456,
+     "n_better": 16,
+     "n_worse": 23,
+     "p_wilcoxon": 0.3501658423592744,
+     "p_holm": 1.0
+    }
+   }
+  },
+  {
+   "after": "exp041",
+   "before": "exp042",
+   "change": "Bỏ lấy mẫu 3:1",
+   "n": 39,
+   "dice": {
+    "WT": {
+     "mean_diff_pp": 0.11570300811376327,
+     "n_better": 18,
+     "n_worse": 21,
+     "p_wilcoxon": 0.3430258697408135
+    },
+    "TC": {
+     "mean_diff_pp": 1.9440800333634403,
+     "n_better": 21,
+     "n_worse": 18,
+     "p_wilcoxon": 0.585392383949511
+    },
+    "ET": {
+     "mean_diff_pp": 6.537548700968425,
+     "n_better": 24,
+     "n_worse": 13,
+     "p_wilcoxon": 0.010105107475672951
+    },
+    "Mean": {
+     "mean_diff_pp": 2.8657772474818755,
+     "n_better": 25,
+     "n_worse": 14,
+     "p_wilcoxon": 0.029966583890200127,
+     "p_holm": 0.14983291945100063
+    }
+   }
+  },
+  {
+   "after": "exp041",
+   "before": "exp043",
+   "change": "Bỏ BCE có trọng số",
+   "n": 39,
+   "dice": {
+    "WT": {
+     "mean_diff_pp": 0.3285299508999555,
+     "n_better": 23,
+     "n_worse": 16,
+     "p_wilcoxon": 0.6240096705041651
+    },
+    "TC": {
+     "mean_diff_pp": 0.4414669978312957,
+     "n_better": 18,
+     "n_worse": 21,
+     "p_wilcoxon": 0.5664997929488891
+    },
+    "ET": {
+     "mean_diff_pp": 0.879239653929686,
+     "n_better": 20,
+     "n_worse": 16,
+     "p_wilcoxon": 0.7533604100137411
+    },
+    "Mean": {
+     "mean_diff_pp": 0.5497455342203128,
+     "n_better": 18,
+     "n_worse": 21,
+     "p_wilcoxon": 0.7772631587613432,
+     "p_holm": 1.0
+    }
+   }
+  },
+  {
+   "after": "exp039",
+   "before": "exp035",
+   "change": "Thêm TTA trên checkpoint Exp035",
+   "n": 39,
+   "dice": {
+    "WT": {
+     "mean_diff_pp": 0.07066023655426808,
+     "n_better": 29,
+     "n_worse": 10,
+     "p_wilcoxon": 0.011108367369160987
+    },
+    "TC": {
+     "mean_diff_pp": 0.45048988018280417,
+     "n_better": 27,
+     "n_worse": 12,
+     "p_wilcoxon": 0.013706969453778584
+    },
+    "ET": {
+     "mean_diff_pp": 0.24684453621888772,
+     "n_better": 28,
+     "n_worse": 8,
+     "p_wilcoxon": 0.0021871879664163776
+    },
+    "Mean": {
+     "mean_diff_pp": 0.25599821765198677,
+     "n_better": 32,
+     "n_worse": 7,
+     "p_wilcoxon": 7.348139843088575e-05,
+     "p_holm": 0.0005143697890162002
+    }
+   }
+  },
+  {
+   "after": "exp024",
+   "before": "exp022",
+   "change": "Thêm ngưỡng theo vùng",
+   "n": 39,
+   "dice": {
+    "WT": {
+     "mean_diff_pp": 0.08069047561058632,
+     "n_better": 25,
+     "n_worse": 14,
+     "p_wilcoxon": 0.10449585793321603
+    },
+    "TC": {
+     "mean_diff_pp": -0.08161977315560365,
+     "n_better": 19,
+     "n_worse": 20,
+     "p_wilcoxon": 0.7878679301393277
+    },
+    "ET": {
+     "mean_diff_pp": -0.20615748870067108,
+     "n_better": 16,
+     "n_worse": 20,
+     "p_wilcoxon": 0.11986346888393352
+    },
+    "Mean": {
+     "mean_diff_pp": -0.06902892874856299,
+     "n_better": 12,
+     "n_worse": 27,
+     "p_wilcoxon": 0.09287867749299039,
+     "p_holm": 0.37151470997196157
+    }
+   }
+  }
+ ],
+ "exp041_by_grade": {
+  "HGG": {
+   "n": 30,
+   "dice_mean_pct": {
+    "WT": 90.97692847251892,
+    "TC": 91.16835097471872,
+    "ET": 85.90418895085654
+   },
+   "dice_median_pct": {
+    "WT": 93.72540712356567,
+    "TC": 92.64390468597412,
+    "ET": 86.90108060836792
+   },
+   "mean_dice_pct": 89.34982279936473,
+   "hd95_mean_mm": {
+    "WT": 3.2725693650019445,
+    "TC": 2.9595297690274145,
+    "ET": 2.013259515723568
+   },
+   "hd95_median_mm": {
+    "WT": 2.342778860141484,
+    "TC": 2.118033988749895,
+    "ET": 1.8660254037844386
+   },
+   "et_label_voxels_median": 16460.0,
+   "cases_empty_et_label": [],
+   "cases_hd95_et_penalty": []
+  },
+  "LGG": {
+   "n": 9,
+   "dice_mean_pct": {
+    "WT": 90.26196731461418,
+    "TC": 70.60578399234348,
+    "ET": 57.24862350357903
+   },
+   "dice_median_pct": {
+    "WT": 90.85906147956848,
+    "TC": 67.19505190849304,
+    "ET": 64.42291140556335
+   },
+   "mean_dice_pct": 72.70545827017891,
+   "hd95_mean_mm": {
+    "WT": 15.939141148318388,
+    "TC": 9.60210034617832,
+    "ET": 87.94720406321885
+   },
+   "hd95_median_mm": {
+    "WT": 7.3484692283495345,
+    "TC": 8.0,
+    "ET": 8.48528137423857
+   },
+   "et_label_voxels_median": 1194.0,
+   "cases_empty_et_label": [
+    "BraTS20_Training_266",
+    "BraTS20_Training_279"
+   ],
+   "cases_hd95_et_penalty": [
+    "BraTS20_Training_279",
+    "BraTS20_Training_307"
+   ],
+   "hd95_et_mean_mm_without_penalty": 6.466787478602805
+  }
+ },
+ "exp041_grade_mannwhitney_p": {
+  "WT": 0.07453205837168468,
+  "TC": 0.00015474195583184376,
+  "ET": 0.0031762040111576162
+ },
+ "exp041_worst8": [
+  [
+   "BraTS20_Training_279",
+   "LGG"
+  ],
+  [
+   "BraTS20_Training_307",
+   "LGG"
+  ],
+  [
+   "BraTS20_Training_326",
+   "LGG"
+  ],
+  [
+   "BraTS20_Training_273",
+   "LGG"
+  ],
+  [
+   "BraTS20_Training_280",
+   "LGG"
+  ],
+  [
+   "BraTS20_Training_267",
+   "LGG"
+  ],
+  [
+   "BraTS20_Training_236",
+   "HGG"
+  ],
+  [
+   "BraTS20_Training_021",
+   "HGG"
+  ]
+ ]
+}

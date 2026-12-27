@@ -1,0 +1,45 @@
+{
+ "method": "time.perf_counter quanh Evaluator._predict_prob_volume cho c\u1ea3 155 l\u00e1t c\u1ee7a m\u1ed9t ca (batch 16, g\u1ed3m sigmoid v\u00e0 chuy\u1ec3n x\u00e1c su\u1ea5t v\u1ec1 CPU); \u0111\u1ed3ng b\u1ed9 thi\u1ebft b\u1ecb (torch.mps/cuda.synchronize) tr\u01b0\u1edbc khi d\u1eebng \u0111\u1ed3ng h\u1ed3; m\u1ed9t batch kh\u1edfi \u0111\u1ed9ng tr\u01b0\u1edbc m\u1ed7i l\u01b0\u1ee3t kh\u00f4ng t\u00ednh gi\u1edd; th\u1eddi gian \u0111\u1ecdc NIfTI v\u00e0 chu\u1ea9n h\u00f3a \u0111o ri\u00eang.",
+ "device": "mps",
+ "platform": "macOS-26.3-arm64-arm-64bit",
+ "processor": "arm",
+ "torch": "2.11.0",
+ "runs": [
+  {
+   "tta": false,
+   "repeat": 0,
+   "n_cases": 39,
+   "load_mean_s": 0.6338873140495986,
+   "forward_mean_s": 3.420427481876686,
+   "forward_std_s": 0.506541327279343,
+   "forward_per_slice_ms": 22.067274076623782
+  },
+  {
+   "tta": false,
+   "repeat": 1,
+   "n_cases": 39,
+   "load_mean_s": 0.7754542222425628,
+   "forward_mean_s": 3.756752531050155,
+   "forward_std_s": 0.5617209935172374,
+   "forward_per_slice_ms": 24.237113103549387
+  },
+  {
+   "tta": false,
+   "repeat": 2,
+   "n_cases": 39,
+   "load_mean_s": 0.5914449390674679,
+   "forward_mean_s": 3.2810900224468265,
+   "forward_std_s": 0.46086121366775457,
+   "forward_per_slice_ms": 21.168322725463398
+  },
+  {
+   "tta": true,
+   "repeat": 0,
+   "n_cases": 39,
+   "load_mean_s": 0.6397330032673497,
+   "forward_mean_s": 13.068445294826793,
+   "forward_std_s": 1.3353677575139618,
+   "forward_per_slice_ms": 84.31255028920512
+  }
+ ]
+}

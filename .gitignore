@@ -20,6 +20,16 @@ MRI dataset/
 outputs/*
 !outputs/figures/
 !outputs/figures/**
+!outputs/analysis/
+outputs/analysis/*
+!outputs/analysis/nesting_exp034.json
+!outputs/analysis/nesting_exp035.json
+!outputs/analysis/nesting_exp040.json
+!outputs/analysis/nesting_exp041.json
+!outputs/analysis/nesting_exp043.json
+!outputs/analysis/stats_exp041.json
+!outputs/analysis/timing_exp041_mps.json
+!outputs/analysis/voxel_summary_exp041.json
 logs/
 tmp/
 *.pth
