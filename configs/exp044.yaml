@@ -1,0 +1,74 @@
+# Exp044 restores the original Exp052 v1 run, not the later batch-16 variant.
+# Four modalities x five adjacent slices, ordered by modality. The adapter
+# enriches each central slice before the ResNet34 U-Net with WT/TC/ET heads.
+# Recorded run: microbatch 4, 4 gradient accumulation steps (effective batch 16).
+
+exp_name: "exp044"
+description: "Exp044 — 5-slice Mamba adapter + ResNet34 U-Net with hierarchical loss"
+
+data:
+  root_dir: "KAGGLE_PATH"
+  split_type: "stratified"
+  slice_range: [0, 155]
+  normalization: "zscore_clip"
+  augmentation: true
+  sampling: "fixed"
+  cache_volumes: true
+  context_slices: 5
+  min_tumor_pixels: 100
+
+model:
+  name: "Hybrid2_5DMambaRegionHeadsUNet"
+  architecture: "hybrid_2_5d_mamba_region_heads_unet"
+  in_channels: 20
+  num_classes: 3
+  num_modalities: 4
+  init_features: 64
+  encoder_weights: "imagenet"
+  require_encoder_weights: true
+  adapter:
+    context_channels: [8, 16, 32]
+    reconstruction_channels: [16, 8, 8]
+    residual_scale_init: 1.0
+    zero_init_delta: true
+  mamba:
+    num_layers: 1
+    d_model: 32
+    d_state: 16
+    d_conv: 4
+    expand: 2
+    scan_orders: 4
+    residual_scale_init: 0.1
+
+training:
+  epochs: 30
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  effective_batch_size: 16
+  lr: 0.0001
+  loss: "dice_bce"
+  loss_params:
+    dice_weight: 0.5
+    hierarchy_weight: 0.1
+  optimizer: "adamw"
+  scheduler: "none"
+  num_workers: 0
+  pin_memory: true
+  monitor_metric: "mean_val_dice"
+  seed: 42
+
+evaluation:
+  split: "test"
+  batch_size: 1
+  thresholds:
+    WT: 0.5
+    TC: 0.5
+    ET: 0.5
+  tta:
+    enabled: false
+  postprocess:
+    enabled: false
+    enforce_hierarchy: true
+  et_rescue:
+    enabled: false
+    restrict_to_tc: true
