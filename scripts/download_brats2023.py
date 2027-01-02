@@ -29,7 +29,6 @@ def main():
             repo_id=repo_id,
             repo_type="dataset",
             local_dir=local_dir,
-            local_dir_use_symlinks=False,
             max_workers=4
         )
         print("\n" + "="*50)

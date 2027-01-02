@@ -1,10 +1,10 @@
 """
 Mô tả: Trực quan hóa thể tích ảnh MRI não 3D, chạy dự đoán các vùng u (WT, TC, ET) và phủ nhãn thực tế (Ground Truth) để đối chiếu. Xuất bố cục ảnh 2D lát cắt và thống kê Dice/HD95.
 Đầu vào:
-    --checkpoint: Đường dẫn checkpoint chứa trọng số mô hình.
-    --config: Đường dẫn file cấu hình YAML tương ứng.
+    --ckpt_path: Đường dẫn checkpoint chứa trọng số mô hình.
+    --results_path: Đường dẫn tới results.json.
     --data-dir: Thư mục chứa dữ liệu tập BraTS training.
-    --output-dir: Thư mục lưu kết quả ảnh trực quan hóa.
+    --n_subjects: Số ca tối đa cần xử lý.
 Đầu ra:
     Lưu các ảnh PNG biểu diễn lát cắt dự đoán so với nhãn thực tế.
 """
@@ -18,7 +18,6 @@ import json
 import argparse
 import traceback
 import numpy as np
-import nibabel as nib
 import torch
 import matplotlib
 matplotlib.use("Agg")
@@ -28,6 +27,7 @@ from tqdm import tqdm
 
 from src.models.attention_unet import AttentionUNet2D
 from src.utils.metrics import calc_dice_3d, calc_hd95_3d
+from src.data.brats2020 import load_subject
 from src.data.processors import get_preprocessor
 
 # ─── BraTS Color Scheme ───────────────────────────────────────────────────────
@@ -36,22 +36,6 @@ TC_COLOR = np.array([0.9, 0.2, 0.2, 0.55])  # Red
 ET_COLOR = np.array([1.0, 0.9, 0.0, 0.65])  # Yellow
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
-
-def load_subject(data_dir, sid, preprocessor):
-    subdir = os.path.join(data_dir, sid)
-    vols = {}
-    for mod in ["flair", "t1", "t1ce", "t2"]:
-        path = os.path.join(subdir, f"{sid}_{mod}.nii")
-        vols[mod] = preprocessor(nib.load(path).get_fdata())
-    
-    seg_path = os.path.join(subdir, f"{sid}_seg.nii")
-    if not os.path.exists(seg_path):
-        for f in os.listdir(subdir):
-            if "seg" in f.lower() and f.endswith(".nii"):
-                seg_path = os.path.join(subdir, f)
-                break
-    vols["seg"] = nib.load(seg_path).get_fdata().astype(np.uint8)
-    return vols
 
 def run_inference_3d(model, vols, device, batch_size=16):
     stack_4d = np.stack([vols["flair"], vols["t1"], vols["t1ce"], vols["t2"]], axis=0)
@@ -246,7 +230,7 @@ def make_boxplot(all_metrics, out_dir):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data_dir", type=str, required=True, help="Path to BraTS2020 Training Data root")
+    parser.add_argument("--data-dir", "--data_dir", type=str, required=True, help="Path to BraTS2020 Training Data root")
     parser.add_argument("--n_subjects", type=int, default=-1, help="Limit number of subjects for fast testing")
     parser.add_argument("--ckpt_path", type=str, default="outputs/exp017/best_model.pth", help="Path to best_model.pth")
     parser.add_argument("--results_path", type=str, default="outputs/exp017/results.json", help="Path to results.json")

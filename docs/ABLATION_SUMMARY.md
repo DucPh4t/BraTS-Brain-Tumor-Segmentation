@@ -6,7 +6,7 @@ Bảng này tổng hợp **44 cấu hình** từ Exp001 đến [Exp044](EXP044.m
 
 ## Cách đọc các kết quả chính
 
-- Exp034 và Exp035 dùng cùng kiến trúc hợp nhất chung–riêng với ba đầu ra. Khi thêm loss phân cấp, Mean Dice tăng từ 83,10% lên 85,25%. Mức tăng này chưa có ý nghĩa thống kê sau hiệu chỉnh Holm (p = 0,101). Phép đo ở mục 3.3.7 cho thấy khi thêm loss phân cấp, số voxel TC ngoài WT giảm từ 3.154 xuống 1.359, còn số voxel ET ngoài TC gần như không đổi. Số liệu theo ca nằm trong [hồ sơ kiểm tra phân cấp](../outputs/analysis/), có thể tạo lại bằng [script phân tích](../scripts/analyze_test_results.py). Đối chiếu Exp040 với Exp041 gộp thay đổi đầu ra và loss.
+- Exp034 và Exp035 dùng cùng kiến trúc hợp nhất chung–riêng với ba đầu ra. Khi thêm loss phân cấp, Mean Dice tăng từ 83,10% lên 85,25%. Mức tăng này chưa có ý nghĩa thống kê sau hiệu chỉnh Holm (p = 0,101). Phép đo ở mục 3.3.7 cho thấy khi thêm loss phân cấp, số voxel TC ngoài WT giảm từ 3.154 xuống 1.359, còn số voxel ET ngoài TC gần như không đổi. Số liệu theo ca nằm trong [hồ sơ kiểm tra phân cấp trên GitHub](https://github.com/DucPh4t/BraTS-Brain-Tumor-Segmentation/tree/main/outputs/analysis), có thể tạo lại bằng [script phân tích](../scripts/analyze_test_results.py). Đối chiếu Exp040 với Exp041 gộp thay đổi đầu ra và loss.
 - Exp043 giảm Mean Dice từ 85,51% xuống 84,96% và Mean HD95 từ 10,84 mm xuống 7,42 mm. Ca 307 ảnh hưởng lớn đến mức giảm. Dice ET của hai cấu hình đều bằng 0 ở ca này. Khi xét 38 ca còn lại, Mean HD95 ET lần lượt là 12,60 mm và 13,17 mm.
 - [Exp044](EXP044.md) dùng năm lát và bộ thích ứng CNN–Mamba. Mean Dice thấp hơn Exp041 1,19 đpt trên 39 ca. Kiểm định Wilcoxon ghép cặp cho p = 0,343, chưa hiệu chỉnh và nằm ngoài bảy phép so sánh ở Bảng 3.9.
 

@@ -16,6 +16,7 @@ import nibabel as nib
 import numpy as np
 import csv
 
+from src.data.brats2020 import subject_file
 from src.data.processors import get_preprocessor
 
 
@@ -97,27 +98,15 @@ class BraTSDataset(Dataset):
                     self.samples.append((sid, slice_idx))
 
     # ── Helpers ───────────────────────────────────────────────────────────────
-    def _find_seg_path(self, sid):
-        """Tìm đường dẫn file mặt nạ phân đoạn cho ca bệnh."""
-        default = os.path.join(self.root_dir, sid, f"{sid}_seg.nii")
-        if os.path.exists(default):
-            return default
-        subdir = os.path.join(self.root_dir, sid)
-        for f in os.listdir(subdir):
-            if 'seg' in f.lower() and f.endswith('.nii'):
-                return os.path.join(subdir, f)
-        raise FileNotFoundError(f"Seg mask not found for {sid}")
-
     def _load_subject(self, sid):
         """Tải và chuẩn hóa tất cả 4 xung phương thái + mặt nạ phân đoạn cho một ca bệnh vào bộ nhớ RAM."""
-        subdir = os.path.join(self.root_dir, sid)
         entry = {}
         for mod in ['flair', 't1', 't1ce', 't2']:
-            path = os.path.join(subdir, f"{sid}_{mod}.nii")
+            path = subject_file(self.root_dir, sid, mod)
             vol_3d = nib.load(path).get_fdata()
             # Ép kiểu float16 để cứu dung lượng RAM trên Kaggle (30GB)
             entry[mod] = self.preprocessor(vol_3d, modality=mod).astype(np.float16)
-        seg_path = self._find_seg_path(sid)
+        seg_path = subject_file(self.root_dir, sid, "seg")
         # Ép kiểu uint8 cho nhãn (0, 1, 2, 4) chỉ tốn 1 byte
         entry['seg'] = nib.load(seg_path).get_fdata().astype(np.uint8)
         return entry
@@ -125,7 +114,7 @@ class BraTSDataset(Dataset):
     def _get_seg_for_sampling(self, sid):
         if self.cache_volumes:
             return self._cache[sid]["seg"]
-        seg_path = self._find_seg_path(sid)
+        seg_path = subject_file(self.root_dir, sid, "seg")
         return nib.load(seg_path).get_fdata().astype(np.uint8)
     # ─────────────────────────────────────────────────────────────────────────
 
@@ -145,15 +134,14 @@ class BraTSDataset(Dataset):
             mask  = cached['seg'][:, :, slice_idx]
         else:
             # ── Nhánh chậm: Đọc trực tiếp từ ổ đĩa (cho máy cấu hình RAM thấp) ──
-            subdir = os.path.join(self.root_dir, sid)
             imgs = []
             for mod in ['flair', 't1', 't1ce', 't2']:
-                path   = os.path.join(subdir, f"{sid}_{mod}.nii")
+                path = subject_file(self.root_dir, sid, mod)
                 vol_3d = nib.load(path).get_fdata()
                 vol_norm = self.preprocessor(vol_3d, modality=mod)
                 for ctx_idx in self._context_indices(slice_idx):
                     imgs.append(vol_norm[:, :, ctx_idx])
-            mask = nib.load(self._find_seg_path(sid)).get_fdata()[:, :, slice_idx]
+            mask = nib.load(subject_file(self.root_dir, sid, "seg")).get_fdata()[:, :, slice_idx]
 
         stack = np.stack(imgs, axis=0).astype(np.float32)
 

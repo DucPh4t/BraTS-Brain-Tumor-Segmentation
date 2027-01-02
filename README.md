@@ -65,6 +65,8 @@ Evaluation uses `outputs/exp041/best_model.pth` created during training. Model w
 
 BraTS datasets are not included in this repository because they require official access and separate dataset terms. Download the datasets from the official BraTS distribution channels, then place or mount them locally.
 
+For BraTS 2020, training, evaluation and visualization accept `.nii` and `.nii.gz` in the same case folder. If both exist for the same channel, the loader reads `.nii` first. Use the standard `<case>_seg` filename for labels to avoid ambiguity.
+
 Expected layout:
 
 ```text
@@ -158,7 +160,7 @@ python -m web_demo.app
 
 Open [BraTS Viewer](http://127.0.0.1:8876) and choose one case folder. For local testing, copy case folders you already have access to into `demo_cases/`. Each folder must provide aligned BraTS NIfTI files ending in `_flair`, `_t1`, `_t1ce`, and `_t2` with extension `.nii` or `.nii.gz`. Include `_seg` to display a reference mask and slice Dice. Use `--device cpu` for CPU inference and `--port` to change the local port.
 
-![BraTS Viewer showing prediction and reference masks on the same MRI slice](outputs/figures/brats_viewer_exp041.png)
+![BraTS Viewer showing prediction and reference masks on the same MRI slice](https://raw.githubusercontent.com/DucPh4t/BraTS-Brain-Tumor-Segmentation/main/outputs/figures/brats_viewer_exp041.png)
 
 ### Browser inference with ONNX FP32
 
@@ -166,9 +168,10 @@ Open [BraTS Viewer on Vercel](https://brats-viewer.vercel.app) and select the fo
 
 The browser build runs Exp041 with ONNX Runtime Web (WASM). It reads the selected NIfTI files locally and keeps the existing WT, TC, ET channel order and strict `> 0.5` threshold. The static build contains the exported model and runtime files. MRI files and labels remain on the user's device.
 
-Install `onnx` and `onnxruntime` in the project Python environment in addition to the usual dependencies. Export from the repository root with one or more local case folders to check against PyTorch:
+Install the [ONNX export dependencies](requirements-onnx.txt) after the base dependencies. From the repository root, export with one or more local case folders to compare the masks against PyTorch. The browser build also requires Node.js and npm.
 
 ```sh
+python -m pip install -r requirements-onnx.txt
 python -m scripts.export_exp041_onnx outputs/exp041/exp041.onnx demo_cases/BraTS20_Training_244
 npm --prefix web_demo/browser ci
 npm --prefix web_demo/browser run build
@@ -193,6 +196,7 @@ Open [the local browser viewer](http://127.0.0.1:8765) and choose a BraTS case f
 │   └── utils/                # Metrics, losses, post-processing, provenance
 ├── outputs/                  # Local run outputs and selected repository figures
 ├── requirements-mamba.txt     # Exp044 only
+├── requirements-onnx.txt      # Browser model export and verification
 ├── requirements.txt
 └── LICENSE
 ```
@@ -254,19 +258,19 @@ Both runs used a 0.5 threshold for WT, TC, and ET, with test-time augmentation (
 ### Visualizations
 
 <p align="center">
-  <img src="outputs/figures/sampling_training_curves.png" width="48%" alt="Sampling training curves" />
+  <img src="https://raw.githubusercontent.com/DucPh4t/BraTS-Brain-Tumor-Segmentation/main/outputs/figures/sampling_training_curves.png" width="48%" alt="Sampling training curves" />
 </p>
 
 **Exp022: axial predictions across 155 slices.** The Dice values shown on each frame are per-slice scores, not volumetric scores for the case.
 
 <p align="center">
   <strong>BraTS20_Training_189</strong><br>
-  <img src="outputs/figures/best_cases_gifs/BraTS20_Training_189_155slices.gif" width="90%" alt="Exp022 axial predictions across 155 slices for BraTS20 Training 189" />
+  <img src="https://raw.githubusercontent.com/DucPh4t/BraTS-Brain-Tumor-Segmentation/main/outputs/figures/best_cases_gifs/BraTS20_Training_189_155slices.gif" width="90%" alt="Exp022 axial predictions across 155 slices for BraTS20 Training 189" />
 </p>
 
 <p align="center">
   <strong>BraTS20_Training_347</strong><br>
-  <img src="outputs/figures/best_cases_gifs/BraTS20_Training_347_155slices.gif" width="90%" alt="Exp022 axial predictions across 155 slices for BraTS20 Training 347" />
+  <img src="https://raw.githubusercontent.com/DucPh4t/BraTS-Brain-Tumor-Segmentation/main/outputs/figures/best_cases_gifs/BraTS20_Training_347_155slices.gif" width="90%" alt="Exp022 axial predictions across 155 slices for BraTS20 Training 347" />
 </p>
 
 ## Known Failure Cases
@@ -279,7 +283,7 @@ Two recurring ET errors are missed very small regions and false positives in cas
 | `BraTS20_Training_279` | Ground truth contains no ET. | Even a small false-positive ET prediction incurs the full-volume diagonal penalty for ET HD95. |
 
 <p align="center">
-  <img src="outputs/figures/exp017/bad_cases/BraTS20_Training_307/overlay.png" width="90%" alt="Exp017 failure case BraTS20 Training 307: tiny ET missed by prediction" />
+  <img src="https://raw.githubusercontent.com/DucPh4t/BraTS-Brain-Tumor-Segmentation/main/outputs/figures/exp017/bad_cases/BraTS20_Training_307/overlay.png" width="90%" alt="Exp017 failure case BraTS20 Training 307: tiny ET missed by prediction" />
 </p>
 
 **Exp017 example:** `BraTS20_Training_307` has ET Dice `0.0` despite substantially better WT and TC overlap.
@@ -378,12 +382,12 @@ python scripts/plot_training_curves.py
 
 ### Visualize predictions
 
-These analysis scripts use local paths rather than CLI options. Before running them, update `data_dir` in each script and make the checkpoints referenced by that script available under `outputs/`.
+Run these commands from the repository root. Set `--data-dir` to the folder containing the BraTS 2020 case folders (default `data/BraTS2020`). The first two scripts load `outputs/<experiment>/best_model.pth` for Exp020, Exp035, Exp041 and Exp043. The outlier script only needs Exp020.
 
 ```bash
-python scripts/visualize_best_cases.py
-python scripts/visualize_hard_cases.py
-python scripts/visualize_outliers.py
+python scripts/visualize_best_cases.py --data-dir "data/BraTS2020"
+python scripts/visualize_hard_cases.py --data-dir "data/BraTS2020"
+python scripts/visualize_outliers.py --data-dir "data/BraTS2020"
 ```
 
 ## Scripts
@@ -401,6 +405,8 @@ python scripts/visualize_outliers.py
 | [scripts/download_brats2023.py](scripts/download_brats2023.py) | Helper script for BraTS 2023 data preparation when access is available. |
 
 ## Reproducibility Notes
+
+Run `python -m unittest discover -s tests` to check NIfTI loading with synthetic data. The submission ZIP includes the code and tests. Illustrations and analysis results linked on GitHub require internet access.
 
 - Record the config, dataset version, seed, split, and preprocessing for each run. The default seed is `42` unless overridden.
 - Keep the checkpoint and metrics JSON together. Record any threshold, TTA, or post-processing changes when comparing runs.

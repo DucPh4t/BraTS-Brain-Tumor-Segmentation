@@ -17,6 +17,7 @@ import numpy as np
 import torch
 from tqdm import tqdm
 
+from src.data.brats2020 import subject_file
 from src.data.processors import get_preprocessor
 from src.data.dataset import normalize_context_slices
 from src.utils.metrics import calc_dice_3d, calc_hd95_3d
@@ -380,10 +381,10 @@ class Evaluator:
         return current["HD95"]["ET"] < best["HD95"]["ET"]
 
     def _load_subject(self, subject_id):
-        data_dir = os.path.join(self.config["data"]["root_dir"], subject_id)
+        root_dir = self.config["data"]["root_dir"]
         volumes = []
         for mod in ["flair", "t1", "t1ce", "t2"]:
-            path = self._find_subject_nifti(data_dir, f"{subject_id}_{mod}")
+            path = subject_file(root_dir, subject_id, mod)
             vol_3d = nib.load(path).get_fdata()
             volumes.append(self.preprocessor(vol_3d))
 
@@ -391,18 +392,7 @@ class Evaluator:
         stack_4d = np.transpose(stack_4d, (3, 0, 1, 2)).astype(np.float32)
         stack_4d = self._add_context_slices(stack_4d)
 
-        try:
-            mask_path = self._find_subject_nifti(data_dir, f"{subject_id}_seg")
-        except FileNotFoundError:
-            candidates = [
-                os.path.join(data_dir, filename)
-                for filename in os.listdir(data_dir)
-                if "seg" in filename.lower() and filename.endswith((".nii", ".nii.gz"))
-            ]
-            if not candidates:
-                raise
-            mask_path = candidates[0]
-
+        mask_path = subject_file(root_dir, subject_id, "seg")
         mask_img = nib.load(mask_path)
         mask_3d = np.transpose(mask_img.get_fdata(), (2, 0, 1))
         spacing = mask_img.header.get_zooms()[:3]
@@ -418,13 +408,6 @@ class Evaluator:
         )
 
         return stack_4d, gt_volume, spacing_zyx
-
-    def _find_subject_nifti(self, data_dir, stem):
-        for extension in (".nii", ".nii.gz"):
-            path = os.path.join(data_dir, stem + extension)
-            if os.path.exists(path):
-                return path
-        raise FileNotFoundError(f"Missing NIfTI file {stem}.nii[.gz] in {data_dir}")
 
     def _add_context_slices(self, stack_4d):
         context_slices = normalize_context_slices(

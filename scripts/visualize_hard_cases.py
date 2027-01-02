@@ -1,18 +1,18 @@
 """
 Mô tả: Chạy dự đoán và xuất bố cục so sánh trực quan cho các ca kiểm thử khó phân đoạn nhất (như Training 279, 307, 326, 273, 236).
 Đầu vào:
-    Đọc tự động dữ liệu các ca bệnh tương ứng từ BraTS dataset. Checkpoint mô hình được chỉ định cục bộ.
+    --data-dir: Thư mục chứa các ca BraTS 2020. Checkpoint nằm trong outputs/.
 Đầu ra:
     Lưu các ảnh PNG thể hiện mặt nạ dự đoán phủ lên ảnh gốc đối chiếu với Ground Truth.
 """
 
+import argparse
 import os
 import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
-import nibabel as nib
 import torch
 import matplotlib
 matplotlib.use("Agg")
@@ -21,6 +21,7 @@ import matplotlib.patches as mpatches
 
 from src.models.multimodal_unet import DisentangledFusionUNet2D, DisentangledFusionRegionHeadsUNet2D
 from src.models.resnet_unet import ResNet34RegionHeadsUNet2D
+from src.data.brats2020 import load_subject
 from src.data.processors import get_preprocessor
 
 # ─── Colors ───────────────────────────────────────────────────────
@@ -40,22 +41,6 @@ def calc_dice_2d(pred, gt):
     smooth = 1e-5
     intersection = (pred * gt).sum()
     return (2. * intersection + smooth) / (pred.sum() + gt.sum() + smooth)
-
-def load_subject(data_dir, sid, preprocessor):
-    subdir = os.path.join(data_dir, sid)
-    vols = {}
-    for mod in ["flair", "t1", "t1ce", "t2"]:
-        path = os.path.join(subdir, f"{sid}_{mod}.nii")
-        vols[mod] = preprocessor(nib.load(path).get_fdata())
-    
-    seg_path = os.path.join(subdir, f"{sid}_seg.nii")
-    if not os.path.exists(seg_path):
-        for f in os.listdir(subdir):
-            if "seg" in f.lower() and f.endswith(".nii"):
-                seg_path = os.path.join(subdir, f)
-                break
-    vols["seg"] = nib.load(seg_path).get_fdata().astype(np.uint8)
-    return vols
 
 def run_inference_3d(model, vols, device, batch_size=16):
     stack_4d = np.stack([vols["flair"], vols["t1"], vols["t1ce"], vols["t2"]], axis=0)
@@ -156,7 +141,13 @@ def main():
     import imageio
     from tqdm import tqdm
     
-    data_dir = "/Users/nguyenducphat/Projects/ĐATN MRI/MRI dataset/BraTS2020_TrainingData/MICCAI_BraTS2020_TrainingData"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", type=Path, default=Path("data/BraTS2020"),
+                        help="BraTS 2020 training data root (default: data/BraTS2020)")
+    data_dir = parser.parse_args().data_dir
+    if not data_dir.is_dir():
+        parser.error(f"Directory not found: {data_dir}. Set --data-dir to the BraTS 2020 root.")
+
     out_dir = "outputs/figures/hardest_5_cases"
     os.makedirs(out_dir, exist_ok=True)
     

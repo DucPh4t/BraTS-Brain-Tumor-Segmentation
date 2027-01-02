@@ -17,6 +17,7 @@ import json
 import numpy as np
 import nibabel as nib
 
+from src.data.brats2020 import subject_file
 from src.utils.losses import (
     dice_loss,
     focal_tversky_loss,
@@ -408,17 +409,7 @@ class Trainer:
 
     def _subject_spacing_zyx(self, subject_id):
         root_dir = self.config["data"]["root_dir"]
-        subject_dir = os.path.join(root_dir, subject_id)
-        mask_path = os.path.join(subject_dir, f"{subject_id}_seg.nii")
-        if not os.path.exists(mask_path):
-            candidates = [
-                os.path.join(subject_dir, filename)
-                for filename in os.listdir(subject_dir)
-                if "seg" in filename.lower() and filename.endswith((".nii", ".nii.gz"))
-            ]
-            if not candidates:
-                raise FileNotFoundError(f"Segmentation mask not found for spacing: {subject_id}")
-            mask_path = candidates[0]
+        mask_path = subject_file(root_dir, subject_id, "seg")
         spacing_xyz = nib.load(mask_path).header.get_zooms()[:3]
         return (float(spacing_xyz[2]), float(spacing_xyz[0]), float(spacing_xyz[1]))
 
