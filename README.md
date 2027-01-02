@@ -29,7 +29,9 @@ See the [configuration guide](docs/best_configurations.md), [ablation results](d
 
 ## Table of Contents
 
+- [Online demo](#online-demo)
 - [Quickstart](#quickstart)
+  - [Exp041 training RAM](#exp041-training-ram)
 - [Dataset Setup](#dataset-setup)
 - [Hardware and OS Setup](#hardware-and-os-setup)
 - [Exp044 on NVIDIA GPUs](#exp044-on-nvidia-gpus)
@@ -45,6 +47,16 @@ See the [configuration guide](docs/best_configurations.md), [ablation results](d
 - [Limitations](#limitations)
 - [License](#license)
 
+## Online demo
+
+Open [BraTS Viewer](https://brats-viewer.vercel.app) to try Exp041 **without installing Python, training a model or supplying a checkpoint**. Bring your own aligned BraTS 2020 MRI files. The browser downloads the ONNX FP32 model (about 98 MB) on first use and processes the MRI files locally.
+
+1. Click **Nạp ca MRI**, then **Chọn tệp MRI** or drag and drop the four files for one case. Use the same case ID with the suffixes `_flair`, `_t1`, `_t1ce` and `_t2` followed by `.nii` or `.nii.gz`.
+2. Optionally add the matching `_seg` file to compare predictions with the reference mask and see Dice scores per slice. Without labels, the viewer displays predictions and leaves Dice blank.
+3. Click **Nạp ca MRI** to confirm. Once the prediction appears, use the slider to browse slices.
+
+The [local Python viewer](#local-mri-viewer) requires `outputs/exp041/best_model.pth`. You can skip the setup and training steps below when using the online demo.
+
 ## Quickstart
 
 ```bash
@@ -53,6 +65,14 @@ cd BraTS-Brain-Tumor-Segmentation
 ```
 
 Install dependencies using the [steps for your OS](#hardware-and-os-setup), then set `data.root_dir` in `configs/exp041.yaml` to your [BraTS 2020 dataset folder](#dataset-setup).
+
+### Exp041 training RAM
+
+The default cache for 294 training and 36 validation cases uses about **25 GiB of system RAM**. The model and other processes need additional memory. This estimate applies to training on the full split.
+
+On machines with 8 or 16 GB of RAM, change `cache_volumes: true` to `cache_volumes: false` under `data:` in [configs/exp041.yaml](configs/exp041.yaml). Keep the existing indentation. Loading volumes from disk on demand reduces memory use but can slow down training.
+
+### Train and evaluate Exp041
 
 ```bash
 python main.py --config configs/exp041.yaml --mode train
@@ -164,7 +184,7 @@ Open [BraTS Viewer](http://127.0.0.1:8876) and choose one case folder. For local
 
 ### Browser inference with ONNX FP32
 
-Open [BraTS Viewer on Vercel](https://brats-viewer.vercel.app) and select the four local MRI files, optionally including a reference mask. The first inference downloads the FP32 model (about 98 MB).
+To use the hosted version, follow the [online demo instructions](#online-demo). The steps below are for building your own copy from an Exp041 checkpoint.
 
 The browser build runs Exp041 with ONNX Runtime Web (WASM). It reads the selected NIfTI files locally and keeps the existing WT, TC, ET channel order and strict `> 0.5` threshold. The static build contains the exported model and runtime files. MRI files and labels remain on the user's device.
 
