@@ -172,6 +172,34 @@ def main():
             return_features=config["model"].get("return_features", False),
         ).to(device)
         arch_name = "Disentangled Fusion Attention U-Net 2D"
+    elif arch == "hybrid_2_5d_mamba_region_heads_unet":
+        from src.models.hybrid_mamba_unet import Hybrid2_5DMambaRegionHeadsUNet
+
+        adapter_cfg = config["model"].get("adapter", {})
+        mamba_cfg = config["model"].get("mamba", {})
+        model = Hybrid2_5DMambaRegionHeadsUNet(
+            n_channels=config["model"].get("in_channels", 20),
+            n_classes=config["model"].get("num_classes", 3),
+            init_features=init_features,
+            num_modalities=config["model"].get("num_modalities", 4),
+            context_slices=config["data"].get("context_slices", 5),
+            context_channels=adapter_cfg.get("context_channels", [8, 16, 32]),
+            reconstruction_channels=adapter_cfg.get(
+                "reconstruction_channels", [16, 8, 8]
+            ),
+            mamba_layers=mamba_cfg.get("num_layers", 1),
+            d_model=mamba_cfg.get("d_model", 32),
+            d_state=mamba_cfg.get("d_state", 16),
+            d_conv=mamba_cfg.get("d_conv", 4),
+            expand=mamba_cfg.get("expand", 2),
+            scan_orders=mamba_cfg.get("scan_orders", 4),
+            mamba_residual_scale_init=mamba_cfg.get("residual_scale_init", 0.1),
+            adapter_scale_init=adapter_cfg.get("residual_scale_init", 1.0),
+            zero_init_delta=adapter_cfg.get("zero_init_delta", True),
+            encoder_weights=encoder_weights,
+            require_encoder_weights=require_encoder_weights,
+        ).to(device)
+        arch_name = "2.5D Mamba Adapter + ResNet34 Region-Heads U-Net"
     elif arch == "resnet34_unet2d":
         model = ResNet34UNet2D(
             n_channels=config["model"].get("in_channels", 4),
@@ -200,9 +228,11 @@ def main():
             require_encoder_weights=require_encoder_weights,
         ).to(device)
         arch_name = "ResNet34 True Region-Branches U-Net 2D"
-    else:
+    elif arch == "unet2d":
         model = UNet2D(init_features=init_features).to(device)
         arch_name = "U-Net 2D"
+    else:
+        raise ValueError(f"Unknown model.architecture {arch!r} in {args.config}")
         
     num_params = sum(p.numel() for p in model.parameters())
     print(f"==========================================")

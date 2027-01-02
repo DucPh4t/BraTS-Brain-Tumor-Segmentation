@@ -1,13 +1,14 @@
 # Tóm tắt đối chứng trên BraTS 2020
 
-Bảng này tổng hợp 43 cấu hình ban đầu và [Exp044](EXP044.md), cấu hình bổ sung được khôi phục từ Exp052 phiên bản đầu. Các so sánh chính dùng cùng 39 ca kiểm thử theo cách chia phân tầng. Exp001 dùng tập kiểm thử theo cách chia tuần tự, với thành phần ca khác.
+Bảng này tổng hợp **44 cấu hình** từ Exp001 đến [Exp044](EXP044.md) theo năm nhóm ở Bảng 3.4–3.8 của báo cáo. Các so sánh chính dùng cùng 39 ca kiểm thử theo cách chia phân tầng. Exp001 dùng tập kiểm thử theo cách chia tuần tự, với thành phần ca khác.
 
 **Exp041** là mô hình chủ lực. **Exp043** là đối chứng BCE có trọng số theo vùng.
 
 ## Cách đọc các kết quả chính
 
-- Exp034 và Exp035 dùng cùng kiến trúc hợp nhất chung–riêng với ba đầu ra. Khi thêm loss phân cấp, Mean Dice tăng từ 83,10% lên 85,25%. Phép đo ở mục 3.3.7 cho thấy khi thêm loss phân cấp, số voxel TC ngoài WT giảm từ 3.154 xuống 1.359, còn số voxel ET ngoài TC gần như không đổi. Số liệu theo ca nằm trong [hồ sơ kiểm tra phân cấp](../outputs/analysis/), có thể tạo lại bằng [script phân tích](../scripts/analyze_test_results.py). Đối chiếu Exp040 với Exp041 gộp thay đổi đầu ra và loss.
+- Exp034 và Exp035 dùng cùng kiến trúc hợp nhất chung–riêng với ba đầu ra. Khi thêm loss phân cấp, Mean Dice tăng từ 83,10% lên 85,25%. Mức tăng này chưa có ý nghĩa thống kê sau hiệu chỉnh Holm (p = 0,101). Phép đo ở mục 3.3.7 cho thấy khi thêm loss phân cấp, số voxel TC ngoài WT giảm từ 3.154 xuống 1.359, còn số voxel ET ngoài TC gần như không đổi. Số liệu theo ca nằm trong [hồ sơ kiểm tra phân cấp](../outputs/analysis/), có thể tạo lại bằng [script phân tích](../scripts/analyze_test_results.py). Đối chiếu Exp040 với Exp041 gộp thay đổi đầu ra và loss.
 - Exp043 giảm Mean Dice từ 85,51% xuống 84,96% và Mean HD95 từ 10,84 mm xuống 7,42 mm. Ca 307 ảnh hưởng lớn đến mức giảm. Dice ET của hai cấu hình đều bằng 0 ở ca này. Khi xét 38 ca còn lại, Mean HD95 ET lần lượt là 12,60 mm và 13,17 mm.
+- [Exp044](EXP044.md) dùng năm lát và bộ thích ứng CNN–Mamba. Mean Dice thấp hơn Exp041 1,19 đpt trên 39 ca. Kiểm định Wilcoxon ghép cặp cho p = 0,343, chưa hiệu chỉnh và nằm ngoài bảy phép so sánh ở Bảng 3.9.
 
 ## Kết quả theo nhóm kỹ thuật
 
@@ -84,4 +85,4 @@ Từ Exp013 đến Exp017, cấu hình giữ thiết lập Dice + BCE của Exp0
 
 ## Đánh giá trực tiếp trên BraTS 2023 GLI
 
-Checkpoint Exp041 đạt Mean Dice 86,68% và Mean HD95 10,54 mm trên 1.251 ca có nhãn. Kết quả mô tả tập đã đánh giá. Hai tập chưa được đối sánh mã bệnh nhân để xác nhận tính độc lập. Xem [báo cáo đánh giá](comprehensive_report.md).
+Checkpoint Exp041 đạt Mean Dice 86,68% và Mean HD95 10,54 mm trên 1.251 ca có nhãn. Sau khi loại 356 ca khớp cả bốn chuỗi MRI với BraTS 2020, Mean Dice trên 895 ca còn lại là 87,18%. Hai tập chưa được đối sánh mã bệnh nhân để xác nhận tính độc lập. Xem [báo cáo đánh giá](comprehensive_report.md).

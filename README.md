@@ -16,14 +16,14 @@ This repository contains the code and experiment configurations for a graduation
 
 Models are trained on BraTS 2020. The selected `exp041` checkpoint is also evaluated on BraTS 2023 GLI without fine-tuning.
 
-**Thesis topic:** Xây dựng mô hình học sâu phân đoạn khối u não trên ảnh cộng hưởng từ sử dụng bộ dữ liệu BraTS 2020.
+**Thesis topic:** Xây dựng hệ thống phân đoạn tự động khối u não trên ảnh MRI đa phương thái tích hợp ngữ cảnh đa lát cắt và ràng buộc giải phẫu.
 
 ## Key Contributions
 
 - **Selected model.** `Exp041` uses a ResNet34 U-Net with three WT, TC and ET heads and a hierarchy loss. It reached 85.51% mean 3D Dice on the 39-case BraTS 2020 test split.
 - **Weighted BCE comparison.** `Exp043` evaluates regional BCE weights and shows a trade-off between Dice and HD95.
-- **Experiment record.** The repository contains 43 YAML configurations (Exp001–Exp043). Recorded evaluation results are available for all 43 configurations.
-- **Direct evaluation on BraTS 2023 GLI.** The selected checkpoint was evaluated on 1,251 cases without fine-tuning. Patient overlap between the datasets has not been verified.
+- **Experiment record.** The [44 configurations](docs/ABLATION_SUMMARY.md) cover five groups of experiments. [Exp044](docs/EXP044.md) adds five-slice CNN–Mamba context to the ResNet34 comparison. It restores the original Exp052 v1 run under the new ID.
+- **Direct evaluation on BraTS 2023 GLI.** Exp041 scored 86.68% mean Dice on 1,251 cases and 87.18% on the 895 remaining after excluding exact MRI matches with BraTS 2020. Patient independence remains unconfirmed.
 
 See the [configuration guide](docs/best_configurations.md), [ablation results](docs/ABLATION_SUMMARY.md) and [evaluation report](docs/comprehensive_report.md).
 
@@ -32,6 +32,7 @@ See the [configuration guide](docs/best_configurations.md), [ablation results](d
 - [Quickstart](#quickstart)
 - [Dataset Setup](#dataset-setup)
 - [Hardware and OS Setup](#hardware-and-os-setup)
+- [Exp044 on NVIDIA GPUs](#exp044-on-nvidia-gpus)
 - [Project Structure](#project-structure)
 - [Terminology and Metrics](#terminology-and-metrics)
 - [Results](#results)
@@ -126,6 +127,25 @@ python -m pip install -r requirements.txt
 
 On Kaggle or Colab, enable an NVIDIA GPU runtime, keep its CUDA-enabled PyTorch, and run `python -m pip install -r requirements.txt` from the repository root. In a notebook, use `!` for shell commands and `%cd` to change the working directory across cells.
 
+### Exp044 on NVIDIA GPUs
+
+Use Linux with an NVIDIA GPU and CUDA-enabled PyTorch and torchvision. Install the base dependencies above, then install the [Mamba dependency](requirements-mamba.txt) in the same environment. Other models do not require Mamba.
+
+```bash
+python -m pip install -r requirements-mamba.txt --no-build-isolation
+python -c "import torch; from mamba_ssm import Mamba; assert torch.cuda.is_available()"
+cp configs/exp044.yaml exp044_run.yaml
+```
+
+In the copy, set `data.root_dir` to the BraTS 2020 folder containing `name_mapping.csv` and set `exp_name` to `exp044_run` to keep the archived results separate. Training requires the ImageNet weights for ResNet34 to be cached or downloadable.
+
+```bash
+python main.py --config exp044_run.yaml --mode train
+python main.py --config exp044_run.yaml --mode eval
+```
+
+Evaluation uses `outputs/exp044_run/best_model.pth` by default. To evaluate an existing checkpoint instead, set `evaluation.checkpoint_path` in the copy. See [Exp044 verification](docs/EXP044.md) for the separate, read-only check of the original results.
+
 ## Local MRI viewer
 
 The demo uses the existing **Exp041** checkpoint. Import a preprocessed BraTS 2020 case folder and select an axial slice to view predicted WT, TC, and ET masks. You can switch modalities, toggle regions, and adjust the overlay opacity. The Dice values in the viewer apply to the selected slice.
@@ -142,7 +162,7 @@ Open [BraTS Viewer](http://127.0.0.1:8876) and choose one case folder. For local
 
 ### Browser inference with ONNX FP32
 
-Open [BraTS Viewer on Vercel](https://brats-viewer.vercel.app) and select a local BraTS case folder. The first inference downloads the FP32 model (about 98 MB).
+Open [BraTS Viewer on Vercel](https://brats-viewer.vercel.app) and select the four local MRI files, optionally including a reference mask. The first inference downloads the FP32 model (about 98 MB).
 
 The browser build runs Exp041 with ONNX Runtime Web (WASM). It reads the selected NIfTI files locally and keeps the existing WT, TC, ET channel order and strict `> 0.5` threshold. The static build contains the exported model and runtime files. MRI files and labels remain on the user's device.
 
@@ -161,7 +181,7 @@ Open [the local browser viewer](http://127.0.0.1:8765) and choose a BraTS case f
 
 ```text
 .
-├── configs/                  # 45 experiment YAML files
+├── configs/                  # 44 experiment YAML files (exp001–exp044)
 ├── docs/                     # Configuration guide, ablation results, evaluation report
 ├── main.py                   # Train/eval entry point
 ├── scripts/                  # Evaluation, plotting, visualization, and audit tools
@@ -169,9 +189,10 @@ Open [the local browser viewer](http://127.0.0.1:8765) and choose a BraTS case f
 ├── src/
 │   ├── data/                 # BraTS dataset loaders and preprocessing
 │   ├── engine/               # Training and evaluation loops
-│   ├── models/               # U-Net, Attention U-Net, ResNet34 U-Net
+│   ├── models/               # U-Net, Attention U-Net, ResNet34 U-Net, Mamba adapter
 │   └── utils/                # Metrics, losses, post-processing, provenance
 ├── outputs/                  # Local run outputs and selected repository figures
+├── requirements-mamba.txt     # Exp044 only
 ├── requirements.txt
 └── LICENSE
 ```
@@ -209,17 +230,19 @@ For a region where both masks are empty, the evaluator reports Dice `1` and HD95
 | U-Net 2D, sequential split | `Exp001` | 85.46% | 80.39% | 78.47% | 81.44% | 11.51 mm |
 | Attention U-Net | `Exp017` | 90.47% | 84.40% | 77.33% | 84.07% | 9.07 mm |
 | Shared/private fusion | `Exp020` | 91.00% | 85.62% | 78.21% | 84.94% | 11.23 mm |
+| Three-slice shared/private fusion with TTA | `Exp027` | 88.49% | 81.30% | 75.83% | 81.87% | 12.74 mm |
 | Shared/private fusion with regional heads and hierarchy loss | `Exp035` | 90.98% | 85.92% | 78.84% | 85.25% | 8.06 mm |
 | **ResNet34 U-Net with hierarchy loss** | **`Exp041`** | 90.81% | 86.42% | 79.29% | **85.51%** | 10.84 mm |
 | ResNet34 U-Net with weighted BCE | `Exp043` | 90.48% | 85.98% | 78.41% | 84.96% | **7.42 mm** |
+| Five-slice Mamba adapter + ResNet34 U-Net | `Exp044` | 90.17% | 85.14% | 77.66% | 84.32% | 11.52 mm |
 
-`Exp001` uses a different test set from the 39-case stratified split used by the other rows. `Exp041` had the highest mean Dice among the reported independent training runs.
+`Exp001` uses a different test set from the 39-case stratified split used by the other rows. `Exp041` had the highest mean Dice among the reported independent training runs. Selection on the same 39 cases may inflate the 85.51% estimate. A retrospective 3D evaluation on 36 validation cases ranked Exp041 first among four available checkpoints (84.77%).
 
 `Exp043` is the primary comparison for `Exp041`. Mean Dice fell by 0.55 percentage points and mean HD95 fell by 3.42 mm. Case 307 accounts for most of the HD95 difference. Its ET mask received a penalty of 373.13 mm for `Exp041`, compared with 30.80 mm for `Exp043`. Neither prediction overlapped the reference ET.
 
 ### Cross-dataset evaluation on BraTS 2023 GLI
 
-The `exp041` checkpoint was trained on BraTS 2020 and evaluated on 1,251 BraTS 2023 GLI cases without fine-tuning. The recorded run does not document a subject-overlap audit, so these scores do not establish performance on an independent set of patients.
+Exp041 was applied without fine-tuning. Comparing SHA-256 hashes of the voxel arrays showed that 356 cases matched BraTS 2020 in all four modalities, including 284 matches to training cases. Excluding those 356 cases left 895 with 87.18% mean Dice. Different scans or preprocessing can hide patient overlap.
 
 | Evaluation set | WT Dice | TC Dice | ET Dice | Mean Dice | WT HD95 | TC HD95 | ET HD95 | Mean HD95 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -268,8 +291,9 @@ flowchart TD
     P1["Phase 1: Baselines and Sampling<br/>(Exp001-Exp008)"] --> P2["Phase 2: Loss, Optimization, Attention<br/>(Exp009-Exp017)"]
     P2 --> P3["Phase 3: Multi-Modal Stems and Fusion<br/>(Exp018-Exp033)"]
     P3 --> P4["Phase 4: Region Heads and Hierarchy Loss<br/>(Exp034-Exp039)"]
-    P4 --> P5["Phase 5: ResNet34 and Loss Calibration<br/>(Exp040-Exp043)"]
+    P4 --> P5["Phase 5: ResNet34, loss calibration and context<br/>(Exp040-Exp044)"]
     P5 --> P6["Exp041 Evaluation on BraTS 2023 GLI"]
+    P5 --> M["Exp044: five-slice Mamba comparison with Exp041"]
 ```
 
 | Phase | Experiments | Main idea | Representative result |
@@ -278,9 +302,11 @@ flowchart TD
 | Loss and attention | `exp009`-`exp017` | Dice+BCE loss (`exp011`), then the same setup with AdamW plus LR schedulers, Attention U-Net | `exp017` reached 84.07% mean Dice |
 | Multi-modal fusion | `exp018`-`exp033` | Modality-specific stems and shared/private fusion | `exp022` reached 85.15% mean Dice with TTA |
 | Region hierarchy | `exp034`-`exp039` | WT/TC/ET heads and hierarchy consistency | `exp035` reached 85.25% mean Dice |
-| ResNet34 trunk | `exp040`-`exp043` | ResNet34 encoder, hierarchy heads and BCE weighting | `exp041` reached 85.51% mean Dice |
+| ResNet34 trunk | `exp040`-`exp044` | ResNet34 encoder, hierarchy heads, BCE weighting and five-slice context | `exp041` reached 85.51% mean Dice |
 
 ## Model Design
+
+[Exp044](configs/exp044.yaml) groups 20 input channels by modality. A [shared CNN–Mamba adapter](src/models/hybrid_mamba_unet.py) combines five adjacent slices per modality into four enriched central slices for the ResNet34 U-Net. The viewer continues to use the single-slice Exp041 model.
 
 `Exp041` encodes the four MRI modalities from one axial slice with ResNet34. The U-Net decoder feeds regional heads for WT, TC and ET. `Exp043` uses the same architecture with BCE weights of 1.0, 1.2 and 1.5 for WT, TC and ET.
 
@@ -364,6 +390,8 @@ python scripts/visualize_outliers.py
 
 | Script | Purpose |
 | :--- | :--- |
+| [scripts/audit_experiments.py](scripts/audit_experiments.py) | List all configurations and summarize available local metrics. |
+| [scripts/verify_exp044.py](scripts/verify_exp044.py) | Verify the original local checkpoint, split and evaluation logs. Requires the private archive. |
 | [scripts/evaluate_brats2023.py](scripts/evaluate_brats2023.py) | Evaluate a trained checkpoint on BraTS 2023 GLI. |
 | [scripts/plot_training_curves.py](scripts/plot_training_curves.py) | Plot training history curves from experiment outputs. |
 | [scripts/visualize_best_cases.py](scripts/visualize_best_cases.py) | Visualize high-performing segmentation cases. |

@@ -1,6 +1,6 @@
 # Tổng hợp kết quả đánh giá BraTS
 
-Đồ án xây dựng mô hình phân đoạn ba vùng WT, TC và ET từ bốn chuỗi MRI. **ResNet34 U-Net phân cấp (Exp041)** là mô hình chủ lực. **Exp043** là đối chứng BCE có trọng số. Xem [bảng kết quả của 43 cấu hình](ABLATION_SUMMARY.md) và [hướng dẫn tra cứu thiết lập](best_configurations.md).
+Đồ án xây dựng mô hình phân đoạn ba vùng WT, TC và ET từ bốn chuỗi MRI. **ResNet34 U-Net phân cấp (Exp041)** là mô hình chủ lực. **Exp043** là đối chứng BCE có trọng số. Xem [bảng kết quả của 44 cấu hình](ABLATION_SUMMARY.md) và [hướng dẫn tra cứu thiết lập](best_configurations.md).
 
 ## 1. Thiết lập và kết quả mô hình chủ lực
 
@@ -15,18 +15,33 @@ Dự đoán theo lát được ghép thành thể tích để tính Dice và HD9
 | ET | 79,29% | ±21,25 | 85,76% | 21,84 mm |
 | Trung bình | 85,51% | - | - | 10,84 mm |
 
+### Đánh giá hồi cứu trên 36 ca xác thực
+
+Bảng 3.21 đối chiếu bốn checkpoint có sẵn bằng Dice 3D theo ca. Exp041 đứng đầu nhóm này. Điểm 84,77% khác với Dice xác thực 87,12% theo batch lát cắt dùng để chọn epoch 28. Việc chọn cấu hình dựa trên cùng 39 ca kiểm thử có thể làm kết quả 85,51% lạc quan.
+
+| Cấu hình | WT | TC | ET | Mean Dice |
+| --- | ---: | ---: | ---: | ---: |
+| Exp035 | 89,63% | 81,63% | 75,06% | 82,11% |
+| Exp040 | 89,83% | 84,26% | 74,74% | 82,94% |
+| Exp041 | 89,92% | 84,90% | 79,50% | 84,77% |
+| Exp043 | 89,81% | 82,60% | 76,31% | 82,91% |
+
 ## 2. Các đối chứng chính trên cùng 39 ca
 
 | Cấu hình | Mean Dice | Mean HD95 |
 | --- | ---: | ---: |
+| Exp027 · Ba lát, hợp nhất chung–riêng và TTA | 81,87% | 12,74 mm |
 | Exp041 · ResNet34 U-Net phân cấp | 85,51% | 10,84 mm |
 | Exp043 · BCE có trọng số theo vùng | 84,96% | 7,42 mm |
+| [Exp044](EXP044.md) · Năm lát, bộ thích ứng CNN–Mamba | 84,32% | 11,52 mm |
+
+**Exp044.** Mean Dice cao hơn Exp041 ở 24/39 ca nhưng thấp hơn 1,19 điểm phần trăm trên toàn tập. Riêng ca 236 đạt 26,30% so với 73,11% của Exp041. Kiểm định Wilcoxon ghép cặp cho p = 0,343, chưa hiệu chỉnh và nằm ngoài bảy phép so sánh Holm ở Bảng 3.9. Kết quả được tính lại từ log gốc, chưa chạy lại đủ 39 ca trên CUDA. Số lát và kiến trúc thay đổi cùng lúc nên chưa tách được tác động của từng yếu tố.
 
 **Exp043.** Mean Dice giảm 0,55 điểm phần trăm và Mean HD95 giảm 3,42 mm. Ca 307 có Dice ET bằng 0 ở cả hai cấu hình. Exp041 dự đoán rỗng và nhận mức phạt HD95 ET 373,13 mm. Exp043 dự đoán một vùng ET rời nhãn, với HD95 ET 30,80 mm. Trung vị HD95 ET đều là 2,00 mm. Khi xét 38 ca còn lại, Mean HD95 ET là 12,60 mm với Exp041 và 13,17 mm với Exp043.
 
 ## 3. Phân tích theo ca trên BraTS 2020
 
-Tám ca có Mean Dice thấp nhất của Exp041 theo Bảng 3.9 trong báo cáo.
+Tám ca có Mean Dice thấp nhất của Exp041 theo Bảng 3.11 trong báo cáo.
 
 | Ca | ET trong nhãn (voxel) | Dice ET | Dice TC | Dice WT | Mean Dice | Quan sát |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -65,7 +80,7 @@ Phân bố Dice ET trong lượt đánh giá BraTS 2023 GLI.
 | 80% ≤ Dice < 90% | 389 | 31,1% |
 | 90% ≤ Dice ≤ 100% | 579 | 46,3% |
 
-Ba ca có Dice bằng 0 ở cả ba vùng. Hai tập khác nhau về quy mô và thành phần ca. BraTS 2023 GLI có dữ liệu tái sử dụng từ các kỳ trước và hai tập chưa được đối sánh mã bệnh nhân. Kết quả mô tả tập đã đánh giá.
+Ba ca có Dice bằng 0 ở cả ba vùng. Hai tập khác nhau về quy mô và thành phần ca. Đối sánh SHA-256 trên mảng voxel của cả bốn chuỗi MRI cho thấy 356 ca trùng ảnh với BraTS 2020, trong đó 284 ca khớp với tập huấn luyện. Sau khi loại 356 ca này, Mean Dice trên 895 ca còn lại là 87,18%. Ảnh đã qua xử lý khác nhau hoặc được chụp ở thời điểm khác có thể không trùng khớp. Vẫn cần đối sánh mã bệnh nhân để xác nhận tính độc lập.
 
 ## 5. Kết luận và giới hạn
 

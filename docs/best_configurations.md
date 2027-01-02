@@ -23,7 +23,13 @@ Ca 307 giải thích phần lớn mức giảm HD95. Exp041 dự đoán ET rỗn
 
 ## Các đối chứng liên quan
 
-- **Exp034 và Exp035.** Cặp hợp nhất chung–riêng với ba đầu ra giúp khảo sát loss phân cấp. Mean Dice tăng từ 83,10% lên 85,25% khi thêm loss. Hồ sơ chưa có phép đo riêng về mức tuân thủ quan hệ lồng nhau.
+- **Exp034 và Exp035.** Cặp hợp nhất chung–riêng với ba đầu ra giúp khảo sát loss phân cấp. Mean Dice tăng từ 83,10% lên 85,25% khi thêm loss. Sau hiệu chỉnh Holm, p = 0,101. Bảng 3.10 ghi nhận số voxel TC ngoài WT giảm từ 3.154 xuống 1.359, còn số voxel ET ngoài TC giảm từ 1.369 xuống 1.356.
+
+## Ngữ cảnh đa lát
+
+[Exp027](../configs/exp027.yaml) dùng ba lát, batch 8 và TTA, đạt Mean Dice 81,87%. [Exp044](../configs/exp044.yaml) dùng năm lát cho mỗi chuỗi, tổng cộng 20 kênh, với bộ thích ứng CNN–Mamba và ResNet34 U-Net phân cấp. Batch thực 4, tích lũy gradient 4 bước, batch hiệu dụng 16. Exp044 đạt Mean Dice 84,32% và Mean HD95 11,52 mm khi tắt TTA. Sự khác biệt về kiến trúc và huấn luyện khiến các đối chứng này chưa tách được tác động riêng của số lát.
+
+Exp044 cần GPU NVIDIA có CUDA. Xem [cách cài đặt](../README.md#exp044-on-nvidia-gpus) và [hồ sơ kiểm chứng](EXP044.md).
 
 ## Chạy đánh giá
 
@@ -37,4 +43,4 @@ python scripts/evaluate_brats2023.py --checkpoint outputs/exp041/best_model.pth 
 
 Checkpoint Exp041 đạt Mean Dice 86,68% và Mean HD95 10,54 mm trên 1.251 ca BraTS 2023 GLI có nhãn khi đánh giá trực tiếp. Tính độc lập ở cấp bệnh nhân giữa hai tập còn cần xác nhận.
 
-Xem [bảng đối chứng](ABLATION_SUMMARY.md) và [phân tích kết quả](comprehensive_report.md).
+Xem [bảng đối chứng của 44 cấu hình](ABLATION_SUMMARY.md) và [phân tích kết quả](comprehensive_report.md).

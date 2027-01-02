@@ -1,5 +1,6 @@
 """
-Mô tả: Duyệt và thu thập các thông số cấu hình cùng kết quả Dice/HD95 kiểm thử của toàn bộ 53 thí nghiệm. Hỗ trợ tạo bảng đối chiếu nhanh cho ablation study.
+Mô tả: Tổng hợp các cấu hình trong configs/ và kết quả Dice, HD95 cục bộ nếu có.
+    Số cấu hình được tính từ các tệp YAML để bao gồm cả thí nghiệm bổ sung.
 Đầu vào:
     Đọc tự động từ các file configs/exp*.yaml và outputs/exp*/results.json + history.json.
 Đầu ra:
@@ -118,7 +119,7 @@ def print_warnings(rows):
             warnings.append(f"{row['exp']}: missing threshold source {row['thresholds_from_results_path']}")
         if row["has_result"] and not row["has_per_subject"] and row["exp"] >= "exp022":
             warnings.append(f"{row['exp']}: result exists but has no per_subject details")
-        if row["arch"].endswith("2_5d") and row["in_channels"] != 4 * int(row["context_slices"]):
+        if "2_5d" in row["arch"] and row["in_channels"] != 4 * int(row["context_slices"]):
             warnings.append(f"{row['exp']}: 2.5D in_channels does not match 4 * context_slices")
 
     for metrics, exps in metric_groups.items():
@@ -135,6 +136,9 @@ def print_warnings(rows):
 
 def print_rankings(rows):
     completed = [row for row in rows if row["mean_dice"] is not None]
+    print(f"\nConfigurations: {len(rows)} | Local Mean Dice available: {len(completed)}")
+    if not completed:
+        return
     print("\n## Top Mean Dice")
     for row in sorted(completed, key=lambda item: item["mean_dice"], reverse=True)[:8]:
         print(f"- {row['exp']}: Mean Dice={row['mean_dice']} | ET={row['et_dice']} | HD95 Mean={row['mean_hd95']} | ET-HD95={row['et_hd95']}")
