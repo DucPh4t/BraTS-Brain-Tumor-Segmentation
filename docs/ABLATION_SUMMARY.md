@@ -1,6 +1,6 @@
 # Tóm tắt đối chứng trên BraTS 2020
 
-Bảng này tổng hợp 43 mã cấu hình. Mục 3.8 của báo cáo hướng dẫn tra tệp cấu hình theo mã và đối chiếu với hồ sơ trong `outputs/`. Cả 43 mã đều có kết quả đánh giá. Các so sánh chính dùng cùng 39 ca kiểm thử theo cách chia phân tầng. Exp001 dùng tập kiểm thử theo cách chia tuần tự, với thành phần ca khác.
+Bảng này tổng hợp 43 cấu hình ban đầu và [Exp044](EXP044.md), cấu hình bổ sung được khôi phục từ Exp052 phiên bản đầu. Các so sánh chính dùng cùng 39 ca kiểm thử theo cách chia phân tầng. Exp001 dùng tập kiểm thử theo cách chia tuần tự, với thành phần ca khác.
 
 **Exp041** là mô hình chủ lực. **Exp043** là đối chứng BCE có trọng số theo vùng.
 
@@ -20,7 +20,7 @@ Bảng này tổng hợp 43 mã cấu hình. Mục 3.8 của báo cáo hướng 
 | `Exp003` | Z-score theo thể tích | 88,06 | 80,16 | 77,13 | 81,78 | 5,28 | 6,22 | 14,04 | 8,51 | — |
 | `Exp004` | Z-score cắt phân vị 0,5%–99,5% | 89,05 | 85,07 | 78,40 | 84,17 | 4,78 | 5,32 | 22,02 | 10,71 | — |
 | `Exp005` | Lật ngang và lật dọc | 90,00 | 82,25 | 77,78 | 83,34 | 4,32 | 5,02 | 13,80 | 7,71 | — |
-| `Exp006` | Lật ảnh và biến đổi cường độ | 88,46 | 82,47 | 75,12 | 82,01 | 5,62 | 6,74 | 23,06 | 11,81 | — |
+| `Exp006` | Lật ảnh và biến đổi cường độ | 88,46 | 82,47 | 75,12 | 82,02 | 5,62 | 6,74 | 23,06 | 11,81 | — |
 | `Exp007` | Lấy mẫu có trọng số 3:1 | 90,16 | 84,29 | 76,68 | 83,71 | 5,10 | 5,03 | 22,55 | 10,89 | — |
 | `Exp008` | Nhân đôi mẫu lát có u | 88,26 | 82,89 | 76,03 | 82,39 | 5,23 | 6,02 | 23,12 | 11,46 | — |
 
@@ -80,6 +80,7 @@ Từ Exp013 đến Exp017, cấu hình giữ thiết lập Dice + BCE của Exp0
 | `Exp041` | **ResNet34 U-Net phân cấp** | 90,81 | 86,42 | 79,29 | 85,51 | 6,20 | 4,49 | 21,84 | 10,84 | Mô hình chủ lực |
 | `Exp042` | ResNet34 U-Net phân cấp, lấy mẫu 3:1 | 90,70 | 84,48 | 72,75 | 82,64 | 5,60 | 4,94 | 23,95 | 11,50 | — |
 | `Exp043` | **ResNet34 U-Net + BCE có trọng số** | 90,48 | 85,98 | 78,41 | 84,96 | 4,01 | 4,63 | 13,62 | 7,42 | Đối chứng BCE theo vùng |
+| `Exp044` | Mamba 2.5D + ResNet34 U-Net phân cấp | 90,17 | 85,14 | 77,66 | 84,32 | 6,30 | 4,95 | 23,32 | 11,52 | Năm lát cho mỗi chuỗi MRI, không TTA |
 
 ## Đánh giá trực tiếp trên BraTS 2023 GLI
 
